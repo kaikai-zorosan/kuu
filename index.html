@@ -466,6 +466,7 @@
       const lapLength = 2400;
       const totalLaps = 3;
       const totalRacers = 11;
+      const rivalLanes = [-0.72, -0.24, 0.24, 0.72];
       const playerDepth = 0.72;
       let width = 0;
       let height = 0;
@@ -488,7 +489,8 @@
         const world = state.distance + depth * 940;
         const cameraWorld = state.distance + 0.92 * 940;
         const bend = trackCurve(world) - trackCurve(cameraWorld);
-        return width * 0.5 + bend * width * 0.48;
+        const halfRoad = roadWidth(depth) * 0.56;
+        return Math.max(halfRoad, Math.min(width - halfRoad, width * 0.5 + bend * width * 0.48));
       }
 
       function roadWidth(depth) {
@@ -652,22 +654,110 @@
         ctx.restore();
       }
 
+      function getCarBounds(x, y, carW) {
+        const carH = carW * 1.55;
+        return {
+          left: x - carW * 0.62,
+          right: x + carW * 0.62,
+          top: y - carH * 0.55,
+          bottom: y + carH * 0.48,
+        };
+      }
+
+      function overlaps(a, b) {
+        return a.left < b.right + 1 && a.right + 1 > b.left && a.top < b.bottom + 1 && a.bottom + 1 > b.top;
+      }
+
+      function getPlayerBounds() {
+        const carW = Math.min(width * 0.16, 62);
+        const carH = carW * 1.55;
+        const x = roadCenter(playerDepth) + state.lane * roadWidth(playerDepth) * 0.43;
+        const y = height * 0.43 + Math.pow(playerDepth, 1.65) * (height * 0.57);
+        return {
+          left: x - carW * 0.68,
+          right: x + carW * 0.68,
+          top: y - carH * 0.62,
+          bottom: y + carH * 0.55,
+        };
+      }
+
+      function drawRivalPack(rivals, depth, rows, scale, avoidPlayer, span, occupied = []) {
+        const colors = ["#ff634f", "#53c8ff", "#ffcf4a", "#b49aff"];
+        const center = roadCenter(depth);
+        const availableWidth = span ?? roadWidth(depth) * 0.9;
+        const columns = 20;
+        const playerBox = getPlayerBounds();
+
+        for (const rival of rivals) {
+          const carW = Math.max(2, Math.min(width * 0.16, 62) * (0.25 + depth * 0.75) * scale);
+          const carH = carW * 1.55;
+          let placement = null;
+          for (let row = 0; row < rows.length && !placement; row++) {
+            const y = height * rows[row];
+            for (let column = 0; column < columns; column++) {
+              const x = center + (column / (columns - 1) - 0.5) * availableWidth;
+              const box = getCarBounds(x, y, carW);
+              if (avoidPlayer && overlaps(box, playerBox)) continue;
+              if (occupied.some(other => overlaps(box, other))) continue;
+              placement = { x, y, box };
+              break;
+            }
+          }
+          if (placement) {
+            occupied.push(placement.box);
+            drawFormulaCar(placement.x, placement.y, carW, colors[rival.color]);
+          }
+        }
+        return occupied;
+      }
+
       function drawRivals() {
         const colors = ["#ff634f", "#53c8ff", "#ffcf4a", "#b49aff"];
-        const racers = [...state.rivals].sort((a, b) => state.mode === "countdown" ? b.gridDistance - a.gridDistance : b.distance - a.distance);
-        for (const rival of racers) {
+        const ahead = [];
+        const rearPack = [];
+        const farAhead = [];
+        const occupied = [];
+        const playerBox = getPlayerBounds();
+        for (const rival of state.rivals) {
           const remaining = state.mode === "countdown" ? rival.gridDistance : rival.distance - state.distance;
-          const behind = state.mode !== "countdown" && remaining <= 0;
-          const visibleDistance = state.mode === "countdown" ? remaining : Math.abs(remaining);
-          const depth = behind
-            ? 0.78 + Math.min(Math.abs(remaining), 1400) / 1400 * 0.04
-            : 0.1 + (1 - Math.min(visibleDistance, 1400) / 1400) * 0.55;
-          const y = height * 0.43 + Math.pow(depth, 1.65) * (height * 0.57);
-          const carW = Math.max(7, Math.min(width * 0.16, 62) * (0.25 + depth * 0.75) * (state.mode === "countdown" ? 0.82 : 1));
-          const center = roadCenter(depth);
-          const roadLimit = roadWidth(depth) * 0.5 - carW * 0.6;
-          const x = Math.max(center - roadLimit, Math.min(center + roadLimit, center + rival.lane * roadWidth(depth) * 0.95));
-          drawFormulaCar(x, y, carW, colors[rival.color]);
+          if (state.mode !== "countdown" && remaining < 120) rearPack.push(rival);
+          else if (remaining > 1200) farAhead.push(rival);
+          else ahead.push({ rival, remaining });
+        }
+
+        ahead.sort((a, b) => b.remaining - a.remaining);
+        for (const { rival, remaining } of ahead) {
+          const depth = 0.1 + (1 - Math.min(remaining, 1200) / 1200) * 0.55;
+          const depths = [depth, depth - 0.08, depth + 0.08, depth - 0.16, depth + 0.16]
+            .filter(candidate => candidate >= 0.1 && candidate <= 0.68);
+          const lanes = [rival.lane, ...rivalLanes.filter(lane => lane !== rival.lane)];
+          let placement = null;
+          for (const candidateDepth of depths) {
+            const y = height * 0.43 + Math.pow(candidateDepth, 1.65) * (height * 0.57);
+            const carW = Math.max(4, Math.min(width * 0.16, 62) * (0.25 + candidateDepth * 0.75) * 0.68);
+            const center = roadCenter(candidateDepth);
+            for (const lane of lanes) {
+              const x = center + lane * roadWidth(candidateDepth) * 0.55;
+              const box = getCarBounds(x, y, carW);
+              if (overlaps(box, playerBox) || occupied.some(other => overlaps(box, other))) continue;
+              placement = { x, y, carW, box };
+              break;
+            }
+            if (placement) break;
+          }
+          if (placement) {
+            drawFormulaCar(placement.x, placement.y, placement.carW, colors[rival.color]);
+            occupied.push(placement.box);
+          } else {
+            drawRivalPack([rival], 0.14, [0.47, 0.54, 0.61], 0.2, false, width * 0.9, occupied);
+          }
+        }
+
+        if (farAhead.length) {
+          drawRivalPack(farAhead, 0.14, [0.47, 0.54, 0.61], 0.24, false, width * 0.9, occupied);
+        }
+        if (rearPack.length) {
+          drawRivalPack(rearPack, 0.74, [0.65, 0.71, 0.78], 0.16, true, Math.min(width * 0.9, roadWidth(0.74) * 0.95), occupied);
         }
       }
 
@@ -702,7 +792,7 @@
         lapText.textContent = `${String(currentLap).padStart(2, "0")} / ${String(totalLaps).padStart(2, "0")}`;
         passesText.textContent = state.passes;
         if (state.mode === "running" || state.mode === "finished") {
-          state.position = 1 + state.rivals.filter(rival => rival.distance > state.distance).length;
+          state.position = getPlayerPosition();
           positionText.textContent = `${state.position} / ${state.rivals.length + 1}`;
         } else if (state.mode === "countdown") {
           state.position = totalRacers;
@@ -712,11 +802,19 @@
         }
       }
 
+      function getPlayerPosition() {
+        const standings = [
+          ...state.rivals.map((rival, index) => ({ distance: rival.distance, order: index + 1 })),
+          { distance: state.distance, order: 0, player: true },
+        ].sort((a, b) => b.distance - a.distance || a.order - b.order);
+        return standings.findIndex(racer => racer.player) + 1;
+      }
+
       function finish(mode) {
         state.mode = mode;
         state.speed = 0;
         if (mode === "finished") {
-          state.position = 1 + state.rivals.filter(rival => rival.distance > state.distance).length;
+          state.position = getPlayerPosition();
           const placeNames = Array.from({ length: totalRacers }, (_, index) => {
             const place = index + 1;
             const suffix = place === 1 ? "ST" : place === 2 ? "ND" : place === 3 ? "RD" : "TH";
@@ -767,9 +865,10 @@
         state.rivals = [];
         const gridDistances = [650, 590, 530, 470, 410, 350, 290, 230, 170, 110];
         for (let i = 0; i < totalRacers - 1; i++) {
-          const lane = i % 2 === 0 ? -0.32 : 0.32;
+          const laneIndex = i % rivalLanes.length;
+          const lane = rivalLanes[laneIndex];
           const startGap = gridDistances[i];
-          spawnRival(gridDistances[i], startGap, 540 + Math.random() * 50, i % 4, lane);
+          spawnRival(gridDistances[i], startGap, 540 + laneIndex * 10, i % 4, lane);
         }
         state.passes = 0;
         state.position = totalRacers;
@@ -806,12 +905,9 @@
           startGap,
           gridDistance,
           lane,
-          targetLane: lane,
           speed,
           color,
-          nextLaneChange: startGap + 500 + Math.random() * 500,
           bumped: false,
-          passed: false,
         });
       }
 
@@ -848,18 +944,10 @@
           state.flash = Math.max(0, state.flash - dt * 1.8);
 
           for (const rival of state.rivals) {
-            const previousGap = rival.distance - previousDistance;
+            const wasAhead = rival.distance > previousDistance;
             rival.distance += rival.speed / 3.6 * dt;
             const gap = rival.distance - state.distance;
-            if (!rival.passed && previousGap > 0 && gap <= 0) {
-              rival.passed = true;
-              state.passes++;
-            }
-            if (rival.distance >= rival.nextLaneChange) {
-              rival.targetLane = (Math.random() - 0.5) * 1.2;
-              rival.nextLaneChange = rival.distance + 500 + Math.random() * 500;
-            }
-            rival.lane += Math.sign(rival.targetLane - rival.lane) * Math.min(Math.abs(rival.targetLane - rival.lane), dt * 0.16);
+            if (wasAhead && gap <= 0) state.passes++;
             if (!rival.bumped && Math.abs(gap) < 38 && Math.abs(state.lane - rival.lane) < 0.26) {
               rival.bumped = true;
               bumpCar(22);
