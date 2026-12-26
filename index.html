@@ -655,37 +655,16 @@
       function drawRivals() {
         const colors = ["#ff634f", "#53c8ff", "#ffcf4a", "#b49aff"];
         const racers = [...state.rivals].sort((a, b) => state.mode === "countdown" ? b.gridDistance - a.gridDistance : b.distance - a.distance);
-        const playerCarW = Math.min(width * 0.16, 62);
-        const playerX = roadCenter(playerDepth) + state.lane * roadWidth(playerDepth) * 0.43;
-        const playerY = height * 0.43 + Math.pow(playerDepth, 1.65) * (height * 0.57);
         for (const rival of racers) {
           const remaining = state.mode === "countdown" ? rival.gridDistance : rival.distance - state.distance;
           const visibleDistance = state.mode === "countdown" ? remaining : Math.abs(remaining);
-          if (visibleDistance > 1400) continue;
-          const behindDistance = state.mode === "running" ? Math.max(0, -remaining) : 0;
-          const depth = 0.1 + (1 - visibleDistance / 1400) * 0.55;
+          const depth = 0.1 + (1 - Math.min(visibleDistance, 1400) / 1400) * 0.55;
           const y = height * 0.43 + Math.pow(depth, 1.65) * (height * 0.57);
           const carW = Math.max(7, Math.min(width * 0.16, 62) * (0.25 + depth * 0.75) * (state.mode === "countdown" ? 0.82 : 1));
           const center = roadCenter(depth);
           const roadLimit = roadWidth(depth) * 0.5 - carW * 0.6;
-          let x = Math.max(center - roadLimit, Math.min(center + roadLimit, center + rival.lane * roadWidth(depth) * 0.95));
-          const verticalGap = (playerCarW + carW) * 0.775;
-          const horizontalGap = (playerCarW + carW) * 0.7;
-          if (Math.abs(y - playerY) < verticalGap && Math.abs(x - playerX) < horizontalGap) {
-            const firstSide = Math.sign(rival.lane - state.lane) || (rival.color % 2 ? 1 : -1);
-            for (const side of [firstSide, -firstSide]) {
-              const target = playerX + side * horizontalGap;
-              const adjusted = Math.max(center - roadLimit, Math.min(center + roadLimit, target));
-              if (Math.abs(adjusted - playerX) >= horizontalGap * 0.9) {
-                x = adjusted;
-                break;
-              }
-            }
-          }
-          ctx.save();
-          ctx.globalAlpha = Math.max(0, 1 - Math.max(0, behindDistance - 900) / 500);
+          const x = Math.max(center - roadLimit, Math.min(center + roadLimit, center + rival.lane * roadWidth(depth) * 0.95));
           drawFormulaCar(x, y, carW, colors[rival.color]);
-          ctx.restore();
         }
       }
 
