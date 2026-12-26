@@ -666,7 +666,7 @@
       }
 
       function drawCar() {
-        const depth = 0.92;
+        const depth = 0.65;
         const x = roadCenter(depth) + state.lane * roadWidth(depth) * 0.43;
         const y = height * 0.43 + Math.pow(depth, 1.65) * (height * 0.57);
         drawFormulaCar(x, y, Math.min(width * 0.16, 62), "#d8f36a", state.steering * 0.09);
