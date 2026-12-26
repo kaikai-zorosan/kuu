@@ -660,8 +660,10 @@
         const playerY = height * 0.43 + Math.pow(playerDepth, 1.65) * (height * 0.57);
         for (const rival of racers) {
           const remaining = state.mode === "countdown" ? rival.gridDistance : rival.distance - state.distance;
-          if (remaining <= 0 || remaining > 1400) continue;
-          const depth = 0.1 + (1 - remaining / 1400) * 0.55;
+          const visibleDistance = state.mode === "countdown" ? remaining : Math.abs(remaining);
+          if (visibleDistance > 1400) continue;
+          const behindDistance = state.mode === "running" ? Math.max(0, -remaining) : 0;
+          const depth = 0.1 + (1 - visibleDistance / 1400) * 0.55;
           const y = height * 0.43 + Math.pow(depth, 1.65) * (height * 0.57);
           const carW = Math.max(7, Math.min(width * 0.16, 62) * (0.25 + depth * 0.75) * (state.mode === "countdown" ? 0.82 : 1));
           const center = roadCenter(depth);
@@ -680,7 +682,10 @@
               }
             }
           }
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, 1 - Math.max(0, behindDistance - 900) / 500);
           drawFormulaCar(x, y, carW, colors[rival.color]);
+          ctx.restore();
         }
       }
 
