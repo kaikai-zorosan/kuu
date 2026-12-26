@@ -466,6 +466,7 @@
       const lapLength = 2400;
       const totalLaps = 3;
       const totalRacers = 11;
+      const playerDepth = 0.72;
       let width = 0;
       let height = 0;
 
@@ -654,21 +655,38 @@
       function drawRivals() {
         const colors = ["#ff634f", "#53c8ff", "#ffcf4a", "#b49aff"];
         const racers = [...state.rivals].sort((a, b) => state.mode === "countdown" ? b.gridDistance - a.gridDistance : b.distance - a.distance);
+        const playerCarW = Math.min(width * 0.16, 62);
+        const playerX = roadCenter(playerDepth) + state.lane * roadWidth(playerDepth) * 0.43;
+        const playerY = height * 0.43 + Math.pow(playerDepth, 1.65) * (height * 0.57);
         for (const rival of racers) {
           const remaining = state.mode === "countdown" ? rival.gridDistance : rival.distance - state.distance;
           if (remaining <= 0 || remaining > 1400) continue;
-          const depth = 0.08 + (1 - remaining / 1400) * 0.38;
-          const x = roadCenter(depth) + rival.lane * roadWidth(depth) * 0.43;
+          const depth = 0.1 + (1 - remaining / 1400) * 0.55;
           const y = height * 0.43 + Math.pow(depth, 1.65) * (height * 0.57);
           const carW = Math.max(7, Math.min(width * 0.16, 62) * (0.25 + depth * 0.75) * (state.mode === "countdown" ? 0.82 : 1));
+          const center = roadCenter(depth);
+          const roadLimit = roadWidth(depth) * 0.5 - carW * 0.6;
+          let x = Math.max(center - roadLimit, Math.min(center + roadLimit, center + rival.lane * roadWidth(depth) * 0.95));
+          const verticalGap = (playerCarW + carW) * 0.775;
+          const horizontalGap = (playerCarW + carW) * 0.7;
+          if (Math.abs(y - playerY) < verticalGap && Math.abs(x - playerX) < horizontalGap) {
+            const firstSide = Math.sign(rival.lane - state.lane) || (rival.color % 2 ? 1 : -1);
+            for (const side of [firstSide, -firstSide]) {
+              const target = playerX + side * horizontalGap;
+              const adjusted = Math.max(center - roadLimit, Math.min(center + roadLimit, target));
+              if (Math.abs(adjusted - playerX) >= horizontalGap * 0.9) {
+                x = adjusted;
+                break;
+              }
+            }
+          }
           drawFormulaCar(x, y, carW, colors[rival.color]);
         }
       }
 
       function drawCar() {
-        const depth = 0.65;
-        const x = roadCenter(depth) + state.lane * roadWidth(depth) * 0.43;
-        const y = height * 0.43 + Math.pow(depth, 1.65) * (height * 0.57);
+        const x = roadCenter(playerDepth) + state.lane * roadWidth(playerDepth) * 0.43;
+        const y = height * 0.43 + Math.pow(playerDepth, 1.65) * (height * 0.57);
         drawFormulaCar(x, y, Math.min(width * 0.16, 62), "#d8f36a", state.steering * 0.09);
       }
 
@@ -760,7 +778,7 @@
         state.steering = 0;
         steerPad.querySelector(".knob").style.left = "50%";
         state.rivals = [];
-        const gridDistances = [1050, 1010, 890, 850, 730, 690, 570, 530, 410, 370];
+        const gridDistances = [650, 590, 530, 470, 410, 350, 290, 230, 170, 110];
         for (let i = 0; i < totalRacers - 1; i++) {
           const lane = i % 2 === 0 ? -0.32 : 0.32;
           const startGap = gridDistances[i];
