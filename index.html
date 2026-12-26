@@ -657,8 +657,11 @@
         const racers = [...state.rivals].sort((a, b) => state.mode === "countdown" ? b.gridDistance - a.gridDistance : b.distance - a.distance);
         for (const rival of racers) {
           const remaining = state.mode === "countdown" ? rival.gridDistance : rival.distance - state.distance;
+          const behind = state.mode !== "countdown" && remaining <= 0;
           const visibleDistance = state.mode === "countdown" ? remaining : Math.abs(remaining);
-          const depth = 0.1 + (1 - Math.min(visibleDistance, 1400) / 1400) * 0.55;
+          const depth = behind
+            ? 0.78 + Math.min(Math.abs(remaining), 1400) / 1400 * 0.04
+            : 0.1 + (1 - Math.min(visibleDistance, 1400) / 1400) * 0.55;
           const y = height * 0.43 + Math.pow(depth, 1.65) * (height * 0.57);
           const carW = Math.max(7, Math.min(width * 0.16, 62) * (0.25 + depth * 0.75) * (state.mode === "countdown" ? 0.82 : 1));
           const center = roadCenter(depth);
