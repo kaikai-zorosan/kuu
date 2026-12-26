@@ -1,0 +1,987 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#10151a">
+  <title>APEX RUN — Pocket Grand Prix</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #10151a;
+      color: #f5f6f7;
+      font-synthesis: none;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: none;
+    }
+
+    body {
+      display: grid;
+      place-items: center;
+      background: radial-gradient(ellipse at 50% 20%, #26353a 0, #10151a 72%);
+    }
+
+    #game {
+      position: relative;
+      width: min(100vw, 56.25vh);
+      height: 100dvh;
+      min-height: 0;
+      overflow: hidden;
+      background: #8fc9dc;
+      isolation: isolate;
+      box-shadow: 0 20px 80px #0008;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+    }
+
+    .topbar {
+      position: absolute;
+      inset: max(18px, env(safe-area-inset-top)) 18px auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      text-shadow: 0 2px 10px #1118;
+    }
+
+    .brand { font-size: 11px; font-weight: 900; letter-spacing: .22em; }
+    .brand span { display: block; margin-top: 3px; color: #c7d5d7; font-size: 9px; letter-spacing: .16em; }
+    .lap { text-align: right; font-size: 11px; font-weight: 800; letter-spacing: .12em; }
+    .lap strong { display: block; margin-top: 4px; font-size: 18px; letter-spacing: .02em; }
+    .top-metrics { display: flex; align-items: flex-start; gap: 12px; }
+    .passes { text-align: right; font-size: 9px; font-weight: 800; letter-spacing: .12em; }
+    .passes strong { display: block; margin-top: 5px; font-size: 18px; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+    .position { text-align: right; font-size: 9px; font-weight: 800; letter-spacing: .12em; }
+    .position strong { display: block; margin-top: 5px; font-size: 15px; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+
+    .speed {
+      position: absolute;
+      top: 18%;
+      left: 50%;
+      transform: translateX(-50%);
+      text-align: center;
+      pointer-events: none;
+      text-shadow: 0 2px 12px #17212680;
+    }
+
+    .speed strong { display: block; font-size: clamp(40px, 13vw, 58px); line-height: .92; font-weight: 900; letter-spacing: -.06em; font-variant-numeric: tabular-nums; }
+    .speed span { display: block; margin-top: 6px; font-size: 9px; font-weight: 800; letter-spacing: .25em; color: #eff7f1; }
+
+    .message {
+      position: absolute;
+      top: 43%;
+      left: 50%;
+      width: min(84%, 340px);
+      transform: translate(-50%, -50%);
+      text-align: center;
+      pointer-events: none;
+      transition: opacity .2s;
+    }
+
+    .message.hidden { opacity: 0; }
+    .message .eyebrow { color: #d8f36a; font-size: 10px; font-weight: 900; letter-spacing: .24em; }
+    .message h1 { margin: 8px 0 7px; font-size: clamp(32px, 10vw, 46px); line-height: .98; letter-spacing: -.06em; }
+    .message p { margin: 0; color: #edf2eb; font-size: 12px; line-height: 1.7; }
+    .message .hint { margin-top: 15px; color: #d8f36a; font-size: 10px; font-weight: 800; letter-spacing: .1em; }
+
+    .starting-countdown {
+      position: absolute;
+      z-index: 3;
+      top: 44%;
+      left: 50%;
+      width: 200px;
+      padding: 12px;
+      transform: translate(-50%, -50%);
+      background: #10171bd9;
+      border: 3px solid #f2f5ed;
+      box-shadow: 4px 4px 0 #10171b;
+      text-align: center;
+      pointer-events: none;
+      image-rendering: pixelated;
+    }
+
+    .starting-countdown.hidden { display: none; }
+    .countdown-lights { display: flex; justify-content: center; gap: 8px; }
+    .countdown-lights i { width: 13px; height: 13px; border: 2px solid #ed9b91; background: #54272c; }
+    .countdown-lights i.lit { background: #fa5147; box-shadow: 0 0 8px #ff554a; }
+    .countdown-lights.go i { border-color: #e8f4be; background: #d8f36a; box-shadow: 0 0 8px #d8f36a; }
+    .countdown-number { display: block; margin-top: 3px; color: #fff; font-size: 66px; line-height: 1; font-weight: 1000; text-shadow: 4px 4px #dc4039; }
+    .countdown-caption { color: #d8f36a; font-size: 10px; font-weight: 900; letter-spacing: .18em; }
+
+    .bottom-ui {
+      position: absolute;
+      inset: auto 16px max(18px, env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      pointer-events: none;
+    }
+
+    .stats { display: flex; justify-content: space-between; align-items: end; padding: 0 4px; }
+    .stat { font-size: 9px; color: #d7e0da; font-weight: 800; letter-spacing: .14em; }
+    .stat strong { display: block; margin-top: 3px; color: white; font-size: 16px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+    .stat.right { text-align: right; }
+
+    .steer {
+      height: 66px;
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      border: 1px solid #ffffff40;
+      border-radius: 18px;
+      background: #10171ba8;
+      backdrop-filter: blur(8px);
+      pointer-events: auto;
+      touch-action: none;
+      overflow: hidden;
+    }
+
+    .steer::before {
+      position: absolute;
+      top: 15px;
+      bottom: 15px;
+      left: 50%;
+      width: 1px;
+      background: #ffffff30;
+      content: "";
+    }
+
+    .steer span { color: #e5ebe6; text-align: center; font-size: 11px; font-weight: 900; letter-spacing: .18em; }
+    .steer .caption { position: absolute; top: -18px; left: 0; width: 100%; color: white; font-size: 9px; letter-spacing: .2em; text-align: center; }
+    .steer .knob {
+      position: absolute;
+      top: 5px;
+      left: 50%;
+      width: 48px;
+      height: 54px;
+      border-radius: 13px;
+      background: #d8f36a;
+      box-shadow: 0 2px 12px #0004;
+      transform: translateX(-50%);
+      transition: left .06s linear;
+      pointer-events: none;
+    }
+
+    .steer .knob::after {
+      content: "↔";
+      display: grid;
+      height: 100%;
+      place-items: center;
+      color: #1b2421;
+      font-size: 22px;
+      font-weight: 900;
+    }
+
+    .steer.active .knob { transition: none; }
+
+    .podium-screen {
+      position: absolute;
+      z-index: 5;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-evenly;
+      padding: max(18px, env(safe-area-inset-top)) 18px max(18px, env(safe-area-inset-bottom));
+      overflow: hidden;
+      background:
+        linear-gradient(#172b43e8, #172b43e8),
+        repeating-linear-gradient(0deg, #263b54 0 8px, #20334b 8px 16px);
+      text-align: center;
+      image-rendering: pixelated;
+    }
+
+    .podium-screen.hidden { display: none; }
+    .podium-header { display: flex; align-items: center; gap: 14px; }
+    .podium-medal {
+      width: 70px;
+      height: 80px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+      border: 4px solid #fff2ad;
+      background: #efb834;
+      box-shadow: 0 5px 0 #9b5b24, 5px 5px 0 #0c1725;
+      color: #56350d;
+      transform: rotate(-4deg);
+    }
+
+    .podium-medal.silver { border-color: #f4f6f7; background: #b8c4ca; box-shadow: 0 5px 0 #687983, 5px 5px 0 #0c1725; color: #33434b; }
+    .podium-medal.bronze { border-color: #ffe0b6; background: #cd8350; box-shadow: 0 5px 0 #794122, 5px 5px 0 #0c1725; color: #532c17; }
+    .podium-medal.none { visibility: hidden; }
+    .medal-star { font-size: 30px; line-height: 1; }
+    .medal-name { margin-top: 3px; font-size: 9px; font-weight: 1000; letter-spacing: .12em; }
+    .podium-result { text-align: left; }
+    .podium-result .place { color: #d8f36a; font-size: 10px; font-weight: 900; letter-spacing: .2em; }
+    .podium-result h2 { margin: 4px 0; font-size: clamp(25px, 8vw, 36px); line-height: .95; letter-spacing: -.05em; }
+    .podium-result p { margin: 0; color: #d8e3e7; font-size: 10px; }
+
+    .podium-stage { width: min(100%, 310px); height: 185px; display: flex; align-items: flex-end; justify-content: center; gap: 8px; }
+    .podium-column { width: 29%; display: flex; flex-direction: column; align-items: center; }
+    .podium-person { position: relative; width: 52px; height: 76px; margin-bottom: 4px; --suit: #d85e4f; --helmet: #f08655; }
+    .podium-person.player { filter: drop-shadow(0 0 5px #fff); }
+    .podium-person.player::after { content: "YOU"; position: absolute; top: -10px; left: 50%; padding: 1px 4px; background: #d8f36a; color: #17211d; font-size: 7px; font-weight: 1000; transform: translateX(-50%); }
+    .avatar-helmet { position: absolute; top: 1px; left: 15px; width: 22px; height: 20px; border: 3px solid #1a2430; background: var(--helmet); box-shadow: 3px 3px 0 #0c1725; }
+    .avatar-face { position: absolute; top: 13px; left: 20px; width: 12px; height: 6px; background: #f2bf88; }
+    .avatar-body { position: absolute; top: 22px; left: 13px; width: 26px; height: 27px; border: 3px solid #1a2430; background: var(--suit); box-shadow: 3px 3px 0 #0c1725; }
+    .avatar-arm { position: absolute; top: 25px; left: 36px; width: 8px; height: 22px; border: 2px solid #1a2430; background: var(--suit); transform: rotate(-20deg); transform-origin: top center; }
+    .avatar-legs { position: absolute; top: 48px; left: 16px; width: 8px; height: 17px; background: #263448; box-shadow: 13px 0 #263448, 0 4px #111a26, 13px 4px #111a26; }
+    .avatar-bottle { position: absolute; z-index: 1; top: 17px; left: 39px; width: 9px; height: 19px; border: 2px solid #eef1ca; background: #58a665; transform: rotate(17deg); transform-origin: 50% 100%; }
+    .avatar-bottle::before { position: absolute; top: -6px; left: 1px; width: 3px; height: 5px; background: #f7d76c; content: ""; }
+    .avatar-spray { position: absolute; top: 3px; right: -10px; width: 30px; height: 30px; pointer-events: none; }
+    .avatar-spray i { position: absolute; right: 0; bottom: 0; width: var(--size); height: var(--size); background: var(--color); animation: spray-burst var(--duration) steps(5, end) var(--delay) forwards; }
+    .podium-column.second .podium-person { --suit: #43a3d1; --helmet: #6bc9e8; }
+    .podium-column.first .podium-person { --suit: #d85e4f; --helmet: #f08655; }
+    .podium-column.third .podium-person { --suit: #7656bd; --helmet: #a98be5; }
+    .podium-screen:not(.hidden) .podium-person { animation: avatar-cheer .38s steps(2, end) infinite alternate; }
+    .podium-screen:not(.hidden) .avatar-bottle { animation: avatar-bottle-shake .2s steps(2, end) infinite alternate; }
+    .podium-screen.shaking .podium-person { animation-duration: .12s; }
+    .podium-screen.shaking .avatar-bottle { animation-duration: .08s; }
+    .podium-screen.celebrating .podium-person { animation-duration: .24s; }
+    .podium-block { width: 100%; display: grid; place-items: center; border: 3px solid #dce8e5; border-bottom: 0; color: #fff; font-size: 27px; font-weight: 1000; text-shadow: 2px 2px #283342; }
+    .podium-column.first .podium-block { height: 92px; background: #b28335; }
+    .podium-column.second .podium-block { height: 66px; background: #728994; }
+    .podium-column.third .podium-block { height: 48px; background: #965c3c; }
+    .no-podium-message { display: none; width: min(100%, 310px); padding: 28px 18px; border: 3px solid #728994; background: #101e2ddd; box-shadow: 4px 4px 0 #080e14; }
+    .no-podium-message strong { display: block; color: #c7d5d7; font-size: 16px; letter-spacing: .12em; }
+    .no-podium-message span { display: block; margin-top: 10px; color: #edf2eb; font-size: 12px; line-height: 1.7; }
+    .podium-screen.no-podium .podium-medal,
+    .podium-screen.no-podium .podium-stage,
+    .podium-screen.no-podium .champagne-control { display: none; }
+    .podium-screen.no-podium .no-podium-message { display: block; }
+
+    .champagne-control {
+      position: relative;
+      width: min(100%, 350px);
+      min-height: 100px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px;
+      overflow: hidden;
+      border: 3px solid #f4d96d;
+      background: #101e2ddd;
+      box-shadow: 4px 4px 0 #08101c;
+      text-align: left;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .champagne-bottle { z-index: 1; font-size: 37px; transform: rotate(-18deg); }
+    .champagne-copy { z-index: 1; flex: 1; }
+    .champagne-copy strong { display: block; color: #ffe575; font-size: 11px; letter-spacing: .12em; }
+    .champagne-copy span { display: block; margin-top: 4px; color: #edf2eb; font-size: 10px; }
+    .shake-meter { height: 8px; margin-top: 8px; border: 1px solid #dbe5dc; background: #263544; }
+    .shake-meter i { display: block; width: 0; height: 100%; background: #d8f36a; }
+    .champagne-control.shaking .champagne-bottle { animation: shake-bottle .1s steps(2, end) infinite alternate; }
+    .spray-layer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+    .spray-layer i { position: absolute; left: 50%; bottom: 25px; width: var(--size); height: var(--size); background: var(--color); box-shadow: 2px 2px #fff8; animation: spray-burst var(--duration) steps(5, end) var(--delay) forwards; }
+    .again-button { padding: 12px 22px; border: 3px solid #e9f4bd; background: #d8f36a; color: #17211d; font: inherit; font-size: 12px; font-weight: 1000; letter-spacing: .08em; box-shadow: 4px 4px 0 #080e14; touch-action: manipulation; }
+
+    @keyframes spray-burst {
+      to { transform: translate(var(--x), var(--y)) rotate(220deg); opacity: 0; }
+    }
+
+    @keyframes shake-bottle {
+      from { transform: rotate(-27deg) translateY(-2px); }
+      to { transform: rotate(-9deg) translateY(2px); }
+    }
+
+    @keyframes avatar-cheer {
+      from { transform: translateY(0); }
+      to { transform: translateY(-3px); }
+    }
+
+    @keyframes avatar-bottle-shake {
+      from { transform: rotate(5deg); }
+      to { transform: rotate(32deg) translateY(-3px); }
+    }
+
+    @media (max-height: 620px) {
+      .speed { top: 14%; }
+      .message { top: 39%; }
+      .steer { height: 56px; }
+      .steer .knob { height: 44px; }
+      .bottom-ui { gap: 8px; }
+      .starting-countdown { top: 40%; }
+      .podium-screen { padding-top: 8px; padding-bottom: 8px; }
+      .podium-stage { height: 120px; }
+      .podium-column.first .podium-block { height: 65px; }
+      .podium-column.second .podium-block { height: 48px; }
+      .podium-column.third .podium-block { height: 35px; }
+      .champagne-control { min-height: 78px; }
+    }
+  </style>
+</head>
+<body>
+  <main id="game" aria-label="APEX RUN レースゲーム">
+    <canvas id="track" aria-label="レースコース"></canvas>
+    <header class="topbar">
+      <div class="brand">APEX RUN<span>POCKET GRAND PRIX</span></div>
+      <div class="top-metrics">
+        <div class="passes">PASS<strong id="passes">0</strong></div>
+        <div class="position">POS<strong id="position">— / 11</strong></div>
+        <div class="lap">LAP<strong id="lap">01 / 03</strong></div>
+      </div>
+    </header>
+    <div class="speed"><strong id="speed">0</strong><span>KM / H</span></div>
+    <div class="starting-countdown hidden" id="starting-countdown" aria-live="assertive">
+      <div class="countdown-lights" id="countdown-lights"><i></i><i></i><i></i><i></i><i></i></div>
+      <strong class="countdown-number" id="countdown-number">3</strong>
+      <span class="countdown-caption" id="countdown-caption">GET READY</span>
+    </div>
+    <section class="message" id="message">
+      <div class="eyebrow" id="eyebrow">READY, DRIVER?</div>
+      <h1 id="headline">CHASE<br>THE APEX</h1>
+      <p id="copy">ライバルを追い抜いてトップを狙おう。<br>接触しても大丈夫。親指で左右にスワイプ。</p>
+      <div class="hint" id="hint">タップしてスタート</div>
+    </section>
+    <footer class="bottom-ui">
+      <div class="stats">
+        <div class="stat">TIME<strong id="time">00:00.0</strong></div>
+        <div class="stat right">DISTANCE<strong><span id="distance">0</span> m</strong></div>
+      </div>
+      <div class="steer" id="steer" aria-label="左右にスワイプしてステアリング">
+        <span class="caption">SWIPE TO STEER</span>
+        <span>◀ LEFT</span><span>RIGHT ▶</span>
+        <div class="knob"></div>
+      </div>
+    </footer>
+    <section class="podium-screen hidden" id="podium-screen" aria-label="表彰式">
+      <header class="podium-header">
+        <div class="podium-medal gold" id="podium-medal">
+          <span class="medal-star">★</span>
+          <span class="medal-name" id="medal-name">GOLD</span>
+        </div>
+        <div class="podium-result">
+          <div class="place" id="place-label">1ST PLACE</div>
+          <h2 id="podium-title">CHAMPION!</h2>
+          <p id="podium-details">00:00.0 · 0 OVERTAKES</p>
+        </div>
+      </header>
+      <div class="podium-stage" aria-label="表彰台">
+        <div class="podium-column second">
+          <div class="podium-person" id="driver-2">
+            <span class="avatar-helmet"></span><span class="avatar-face"></span><span class="avatar-body"></span><span class="avatar-arm"></span><span class="avatar-legs"></span><span class="avatar-bottle"></span><span class="avatar-spray" id="avatar-spray-2"></span>
+          </div>
+          <div class="podium-block">2</div>
+        </div>
+        <div class="podium-column first">
+          <div class="podium-person" id="driver-1">
+            <span class="avatar-helmet"></span><span class="avatar-face"></span><span class="avatar-body"></span><span class="avatar-arm"></span><span class="avatar-legs"></span><span class="avatar-bottle"></span><span class="avatar-spray" id="avatar-spray-1"></span>
+          </div>
+          <div class="podium-block">1</div>
+        </div>
+        <div class="podium-column third">
+          <div class="podium-person" id="driver-3">
+            <span class="avatar-helmet"></span><span class="avatar-face"></span><span class="avatar-body"></span><span class="avatar-arm"></span><span class="avatar-legs"></span><span class="avatar-bottle"></span><span class="avatar-spray" id="avatar-spray-3"></span>
+          </div>
+          <div class="podium-block">3</div>
+        </div>
+      </div>
+      <div class="no-podium-message">
+        <strong>TOP 3 TO CELEBRATE</strong>
+        <span>表彰台までもう少し。次のレースで上位3位を目指そう！</span>
+      </div>
+      <div class="champagne-control" id="champagne-control" aria-label="上下に振ってシャンパンを発射">
+        <div class="spray-layer" id="spray-layer"></div>
+        <div class="champagne-bottle" aria-hidden="true">🍾</div>
+        <div class="champagne-copy">
+          <strong>CHAMPAGNE FIGHT</strong>
+          <span id="champagne-hint">親指で上下に振って、指を離して発射！</span>
+          <div class="shake-meter"><i id="shake-meter-fill"></i></div>
+        </div>
+      </div>
+      <button class="again-button" id="again-button" type="button">もう一度レース</button>
+    </section>
+  </main>
+  <script>
+    (() => {
+      const canvas = document.querySelector("#track");
+      const ctx = canvas.getContext("2d");
+      const game = document.querySelector("#game");
+      const steerPad = document.querySelector("#steer");
+      const message = document.querySelector("#message");
+      const countdownScreen = document.querySelector("#starting-countdown");
+      const countdownLights = document.querySelector("#countdown-lights");
+      const countdownNumber = document.querySelector("#countdown-number");
+      const countdownCaption = document.querySelector("#countdown-caption");
+      const podiumScreen = document.querySelector("#podium-screen");
+      const podiumMedal = document.querySelector("#podium-medal");
+      const medalName = document.querySelector("#medal-name");
+      const placeLabel = document.querySelector("#place-label");
+      const podiumTitle = document.querySelector("#podium-title");
+      const podiumDetails = document.querySelector("#podium-details");
+      const champagneControl = document.querySelector("#champagne-control");
+      const champagneHint = document.querySelector("#champagne-hint");
+      const shakeMeterFill = document.querySelector("#shake-meter-fill");
+      const sprayLayer = document.querySelector("#spray-layer");
+      const speedText = document.querySelector("#speed");
+      const timeText = document.querySelector("#time");
+      const distanceText = document.querySelector("#distance");
+      const lapText = document.querySelector("#lap");
+      const passesText = document.querySelector("#passes");
+      const positionText = document.querySelector("#position");
+      const eyebrow = document.querySelector("#eyebrow");
+      const headline = document.querySelector("#headline");
+      const copy = document.querySelector("#copy");
+      const hint = document.querySelector("#hint");
+      const state = {
+        mode: "ready",
+        speed: 0,
+        distance: 0,
+        elapsed: 0,
+        lane: 0,
+        steering: 0,
+        pointer: null,
+        lastTime: 0,
+        rivals: [],
+        passes: 0,
+        position: 1,
+        flash: 0,
+        countdownValue: 3,
+        countdownTime: 0,
+        countdownGo: false,
+      };
+      const lapLength = 2400;
+      const totalLaps = 3;
+      const totalRacers = 11;
+      let width = 0;
+      let height = 0;
+
+      function resize() {
+        const rect = game.getBoundingClientRect();
+        const pixelSize = 3;
+        width = Math.max(1, Math.round(rect.width / pixelSize));
+        height = Math.max(1, Math.round(rect.height / pixelSize));
+        canvas.width = width;
+        canvas.height = height;
+        ctx.imageSmoothingEnabled = false;
+      }
+
+      function trackCurve(world) {
+        return Math.sin(world * 0.00125) * 0.7 + Math.sin(world * 0.00047 + 1.3) * 0.42;
+      }
+
+      function roadCenter(depth) {
+        const world = state.distance + depth * 940;
+        const cameraWorld = state.distance + 0.92 * 940;
+        const bend = trackCurve(world) - trackCurve(cameraWorld);
+        return width * 0.5 + bend * width * 0.48;
+      }
+
+      function roadWidth(depth) {
+        return width * (0.105 + depth * 0.82);
+      }
+
+      function drawBackground() {
+        ctx.fillStyle = "#72bed6";
+        ctx.fillRect(0, 0, width, height * 0.43);
+        ctx.fillStyle = "#a8d8cc";
+        ctx.fillRect(0, height * 0.36, width, height * 0.12);
+
+        ctx.fillStyle = "#71965f";
+        ctx.beginPath();
+        ctx.moveTo(0, height * 0.43);
+        for (let x = 0; x <= width + 4; x += 4) {
+          const y = height * (0.42 + Math.sin(x * 0.017) * 0.012 + Math.sin(x * 0.043 + 1) * 0.008);
+          ctx.lineTo(x, y);
+        }
+        ctx.lineTo(width, height * 0.62);
+        ctx.lineTo(0, height * 0.62);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = "#84a96b";
+        ctx.fillRect(0, height * 0.48, width, height * 0.52);
+      }
+
+      function drawTrackside() {
+        for (let i = 0; i < 12; i++) {
+          const depth = ((i / 12 + state.distance * 0.002) % 1) * 0.82 + 0.08;
+          const y = height * 0.43 + Math.pow(depth, 1.65) * (height * 0.57);
+          const center = roadCenter(depth);
+          const halfRoad = roadWidth(depth) * 0.56;
+          const size = 3 + depth * 9;
+          for (const side of [-1, 1]) {
+            const x = center + side * (halfRoad + size * 1.3);
+            ctx.fillStyle = "#584633";
+            ctx.fillRect(x - size * 0.15, y - size * 0.15, size * 0.3, size * 0.9);
+            ctx.fillStyle = i % 2 ? "#3b8748" : "#4b9d50";
+            ctx.fillRect(x - size * 0.5, y - size * 0.9, size, size * 0.65);
+            ctx.fillRect(x - size * 0.35, y - size * 1.25, size * 0.7, size * 0.45);
+            ctx.fillStyle = "#70b952";
+            ctx.fillRect(x - size * 0.2, y - size * 1.15, size * 0.35, size * 0.18);
+          }
+        }
+      }
+
+      function drawRoad() {
+        const horizon = height * 0.43;
+        const slices = 64;
+        for (let i = 0; i < slices; i++) {
+          const near = i / slices;
+          const far = (i + 1) / slices;
+          const y1 = horizon + Math.pow(near, 1.65) * (height - horizon);
+          const y2 = horizon + Math.pow(far, 1.65) * (height - horizon);
+          const c1 = roadCenter(near);
+          const c2 = roadCenter(far);
+          const w1 = roadWidth(near);
+          const w2 = roadWidth(far);
+          const stripe = Math.floor((state.distance * 0.2 + i) / 3) % 2 === 0;
+          ctx.fillStyle = stripe ? "#f1f0e8" : "#e8d85b";
+          ctx.beginPath();
+          ctx.moveTo(c1 - w1 * 0.56, y1);
+          ctx.lineTo(c1 + w1 * 0.56, y1);
+          ctx.lineTo(c2 + w2 * 0.56, y2);
+          ctx.lineTo(c2 - w2 * 0.56, y2);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = stripe ? "#454b4e" : "#41474a";
+          ctx.beginPath();
+          ctx.moveTo(c1 - w1 * 0.5, y1);
+          ctx.lineTo(c1 + w1 * 0.5, y1);
+          ctx.lineTo(c2 + w2 * 0.5, y2);
+          ctx.lineTo(c2 - w2 * 0.5, y2);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = "#f4f1e8";
+          for (const marker of [-0.17, 0.17]) {
+            const markerWidth1 = w1 * 0.006;
+            const markerWidth2 = w2 * 0.006;
+            ctx.beginPath();
+            ctx.moveTo(c1 + w1 * marker - markerWidth1, y1);
+            ctx.lineTo(c1 + w1 * marker + markerWidth1, y1);
+            ctx.lineTo(c2 + w2 * marker + markerWidth2, y2);
+            ctx.lineTo(c2 + w2 * marker - markerWidth2, y2);
+            ctx.closePath();
+            ctx.fill();
+          }
+        }
+
+        const startLine = (lapLength - state.distance % lapLength);
+        if (startLine < 80) {
+          const depth = Math.max(0.04, 1 - startLine / 80);
+          const center = roadCenter(depth);
+          const road = roadWidth(depth);
+          const y = horizon + Math.pow(depth, 1.65) * (height - horizon);
+          const tile = road / 12;
+          for (let i = 0; i < 12; i++) {
+            ctx.fillStyle = i % 2 ? "#f4f4eb" : "#202528";
+            ctx.fillRect(center - road * 0.5 + tile * i, y - 3, tile + 1, 6);
+          }
+        }
+      }
+
+      function drawSpeedLines() {
+        if (state.speed < 220) return;
+        const intensity = Math.min(1, (state.speed - 220) / 140);
+        const horizon = height * 0.43;
+        ctx.save();
+        ctx.lineCap = "round";
+        for (let i = 0; i < 18; i++) {
+          const phase = (i / 18 + state.distance * 0.03) % 1;
+          const depth = 0.12 + phase * 0.82;
+          const y = horizon + Math.pow(depth, 1.65) * (height - horizon);
+          const edge = roadCenter(depth) + roadWidth(depth) * 0.56;
+          const length = (14 + (i * 29 % 43)) * (0.5 + intensity);
+          const alpha = (0.12 + intensity * 0.3) * (0.45 + depth * 0.55);
+          ctx.strokeStyle = `rgba(247, 255, 232, ${alpha})`;
+          ctx.lineWidth = 1 + depth * 1.5;
+          for (const side of [-1, 1]) {
+            ctx.beginPath();
+            ctx.moveTo(edge + side * 5, y);
+            ctx.lineTo(edge + side * (5 + length), y - 2 - depth * 4);
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
+
+      function drawFormulaCar(x, y, carW, color, tilt = 0) {
+        const carH = carW * 1.55;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(tilt);
+        ctx.fillStyle = "#0007";
+        ctx.beginPath();
+        ctx.ellipse(0, carH * 0.35, carW * 0.7, carH * 0.2, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#151a1d";
+        ctx.fillRect(-carW * 0.58, -carH * 0.08, carW * 0.22, carH * 0.48);
+        ctx.fillRect(carW * 0.36, -carH * 0.08, carW * 0.22, carH * 0.48);
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(-carW * 0.36, carH * 0.45);
+        ctx.lineTo(-carW * 0.28, -carH * 0.2);
+        ctx.lineTo(-carW * 0.15, -carH * 0.52);
+        ctx.lineTo(carW * 0.15, -carH * 0.52);
+        ctx.lineTo(carW * 0.28, -carH * 0.2);
+        ctx.lineTo(carW * 0.36, carH * 0.45);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = "#f7f8f0";
+        ctx.fillRect(-carW * 0.52, carH * 0.31, carW * 1.04, carH * 0.1);
+        ctx.fillStyle = "#23292b";
+        ctx.beginPath();
+        ctx.ellipse(0, -carH * 0.16, carW * 0.17, carH * 0.14, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#f3f2e8";
+        ctx.fillRect(-carW * 0.28, carH * 0.23, carW * 0.13, carH * 0.06);
+        ctx.fillRect(carW * 0.15, carH * 0.23, carW * 0.13, carH * 0.06);
+        ctx.restore();
+      }
+
+      function drawRivals() {
+        const colors = ["#ff634f", "#53c8ff", "#ffcf4a", "#b49aff"];
+        const racers = [...state.rivals].sort((a, b) => state.mode === "countdown" ? b.gridDistance - a.gridDistance : b.distance - a.distance);
+        for (const rival of racers) {
+          const remaining = state.mode === "countdown" ? rival.gridDistance : rival.distance - state.distance;
+          if (remaining <= 0 || remaining > 1400) continue;
+          const depth = 1 - remaining / 1400;
+          const x = roadCenter(depth) + rival.lane * roadWidth(depth) * 0.43;
+          const y = height * 0.43 + Math.pow(depth, 1.65) * (height * 0.57);
+          const carW = Math.max(7, Math.min(width * 0.16, 62) * (0.12 + depth * 0.88) * (state.mode === "countdown" ? 0.82 : 1));
+          drawFormulaCar(x, y, carW, colors[rival.color]);
+        }
+      }
+
+      function drawCar() {
+        const depth = 0.92;
+        const x = roadCenter(depth) + state.lane * roadWidth(depth) * 0.43;
+        const y = height * 0.43 + Math.pow(depth, 1.65) * (height * 0.57);
+        drawFormulaCar(x, y, Math.min(width * 0.16, 62), "#d8f36a", state.steering * 0.09);
+      }
+
+      function render() {
+        ctx.clearRect(0, 0, width, height);
+        drawBackground();
+        drawTrackside();
+        drawSpeedLines();
+        drawRoad();
+        drawRivals();
+        drawCar();
+        if (state.flash > 0) {
+          ctx.fillStyle = `rgba(255, 70, 45, ${state.flash * 0.25})`;
+          ctx.fillRect(0, 0, width, height);
+        }
+      }
+
+      function updateHud() {
+        speedText.textContent = Math.round(state.speed);
+        distanceText.textContent = Math.floor(state.distance).toLocaleString("en-US");
+        const mins = Math.floor(state.elapsed / 60).toString().padStart(2, "0");
+        const secs = Math.floor(state.elapsed % 60).toString().padStart(2, "0");
+        const tenths = Math.floor((state.elapsed % 1) * 10);
+        timeText.textContent = `${mins}:${secs}.${tenths}`;
+        const currentLap = Math.min(totalLaps, Math.floor(state.distance / lapLength) + 1);
+        lapText.textContent = `${String(currentLap).padStart(2, "0")} / ${String(totalLaps).padStart(2, "0")}`;
+        passesText.textContent = state.passes;
+        if (state.mode === "running" || state.mode === "finished") {
+          state.position = 1 + state.rivals.filter(rival => rival.distance > state.distance).length;
+          positionText.textContent = `${state.position} / ${state.rivals.length + 1}`;
+        } else if (state.mode === "countdown") {
+          state.position = totalRacers;
+          positionText.textContent = `${totalRacers} / ${totalRacers}`;
+        } else {
+          positionText.textContent = `— / ${totalRacers}`;
+        }
+      }
+
+      function finish(mode) {
+        state.mode = mode;
+        state.speed = 0;
+        if (mode === "finished") {
+          state.position = 1 + state.rivals.filter(rival => rival.distance > state.distance).length;
+          const placeNames = Array.from({ length: totalRacers }, (_, index) => {
+            const place = index + 1;
+            const suffix = place === 1 ? "ST" : place === 2 ? "ND" : place === 3 ? "RD" : "TH";
+            return `${place}${suffix} PLACE`;
+          });
+          const titles = ["CHAMPION!", "SILVER FINISH", "BRONZE FINISH"];
+          const medals = ["gold", "silver", "bronze", "none"];
+          podiumMedal.classList.remove("gold", "silver", "bronze", "none");
+          podiumMedal.classList.add(medals[state.position - 1] || "none");
+          podiumScreen.classList.toggle("no-podium", state.position > 3);
+          medalName.textContent = ["GOLD", "SILVER", "BRONZE"][state.position - 1] || "FINISH";
+          placeLabel.textContent = placeNames[state.position - 1] || `${state.position}TH PLACE`;
+          podiumTitle.textContent = titles[state.position - 1] || "RACE COMPLETE";
+          podiumDetails.textContent = `${timeText.textContent} · ${state.passes} OVERTAKES`;
+          for (let place = 1; place <= 3; place++) {
+            document.querySelector(`#driver-${place}`).classList.toggle("player", state.position === place);
+          }
+          message.classList.add("hidden");
+          podiumScreen.classList.remove("hidden");
+          return;
+        }
+        message.classList.remove("hidden");
+        eyebrow.textContent = "RACE OVER";
+        headline.innerHTML = "OFF<br>TRACK";
+        copy.textContent = "コースに戻って、もう一度アタックしよう。";
+        hint.textContent = "タップしてリスタート";
+      }
+
+      function updateCountdownDisplay() {
+        const isGo = state.countdownGo;
+        countdownNumber.textContent = isGo ? "GO!" : state.countdownValue;
+        countdownCaption.textContent = isGo ? "LIGHTS OUT" : "GET READY";
+        countdownLights.classList.toggle("go", isGo);
+        const litCount = isGo ? 5 : 4 - state.countdownValue;
+        countdownLights.querySelectorAll("i").forEach((light, index) => {
+          light.classList.toggle("lit", index < litCount);
+        });
+      }
+
+      function startCountdown() {
+        state.mode = "countdown";
+        state.speed = 0;
+        state.distance = 0;
+        state.elapsed = 0;
+        state.lane = 0;
+        state.steering = 0;
+        steerPad.querySelector(".knob").style.left = "50%";
+        state.rivals = [];
+        const gridDistances = [1050, 1010, 890, 850, 730, 690, 570, 530, 410, 370];
+        for (let i = 0; i < totalRacers - 1; i++) {
+          const lane = i % 2 === 0 ? -0.32 : 0.32;
+          const startGap = gridDistances[i];
+          spawnRival(gridDistances[i], startGap, 540 + Math.random() * 50, i % 4, lane);
+        }
+        state.passes = 0;
+        state.position = totalRacers;
+        state.flash = 0;
+        state.countdownValue = 3;
+        state.countdownTime = 0;
+        state.countdownGo = false;
+        champagnePointer = null;
+        podiumScreen.classList.remove("shaking", "celebrating");
+        podiumScreen.classList.remove("no-podium");
+        champagneControl.classList.remove("shaking");
+        shakeMeterFill.style.width = "0%";
+        sprayLayer.replaceChildren();
+        document.querySelectorAll(".avatar-spray").forEach(layer => layer.replaceChildren());
+        champagneHint.textContent = "親指で上下に振って、指を離して発射！";
+        podiumScreen.classList.add("hidden");
+        countdownScreen.classList.remove("hidden");
+        updateCountdownDisplay();
+        message.classList.add("hidden");
+        updateHud();
+      }
+
+      function beginRace() {
+        state.mode = "running";
+        state.speed = 500;
+        state.distance = 0;
+        state.elapsed = 0;
+        countdownScreen.classList.add("hidden");
+      }
+
+      function spawnRival(gridDistance, startGap, speed, color, lane) {
+        state.rivals.push({
+          distance: startGap,
+          startGap,
+          gridDistance,
+          lane,
+          targetLane: lane,
+          speed,
+          color,
+          nextLaneChange: startGap + 500 + Math.random() * 500,
+          bumped: false,
+          passed: false,
+        });
+      }
+
+      function bumpCar(penalty) {
+        state.speed = Math.max(300, state.speed - penalty);
+        state.flash = 0.55;
+      }
+
+      function loop(now) {
+        const dt = Math.min((now - (state.lastTime || now)) / 1000, 0.05);
+        state.lastTime = now;
+        if (state.mode === "countdown") {
+          state.countdownTime += dt;
+          if (state.countdownGo && state.countdownTime >= 0.75) {
+            beginRace();
+          } else if (!state.countdownGo && state.countdownTime >= 1) {
+            state.countdownTime -= 1;
+            if (state.countdownValue > 1) {
+              state.countdownValue--;
+            } else {
+              state.countdownGo = true;
+              state.countdownTime = 0;
+            }
+            updateCountdownDisplay();
+          }
+          updateHud();
+        } else if (state.mode === "running") {
+          state.elapsed += dt;
+          state.speed = Math.min(680, state.speed + dt * 150);
+          const previousDistance = state.distance;
+          state.distance += state.speed / 3.6 * dt;
+          state.lane += state.steering * dt * (0.95 + state.speed / 250);
+          state.lane = Math.max(-1.2, Math.min(1.2, state.lane));
+          state.flash = Math.max(0, state.flash - dt * 1.8);
+
+          for (const rival of state.rivals) {
+            const previousGap = rival.distance - previousDistance;
+            rival.distance += rival.speed / 3.6 * dt;
+            const gap = rival.distance - state.distance;
+            if (!rival.passed && previousGap > 0 && gap <= 0) {
+              rival.passed = true;
+              state.passes++;
+            }
+            if (rival.distance >= rival.nextLaneChange) {
+              rival.targetLane = (Math.random() - 0.5) * 1.2;
+              rival.nextLaneChange = rival.distance + 500 + Math.random() * 500;
+            }
+            rival.lane += Math.sign(rival.targetLane - rival.lane) * Math.min(Math.abs(rival.targetLane - rival.lane), dt * 0.16);
+            if (!rival.bumped && Math.abs(gap) < 38 && Math.abs(state.lane - rival.lane) < 0.26) {
+              rival.bumped = true;
+              bumpCar(22);
+            }
+          }
+
+          if (Math.abs(state.lane) > 1.03) finish("crashed");
+          if (state.distance >= lapLength * totalLaps) finish("finished");
+          updateHud();
+        }
+        render();
+        requestAnimationFrame(loop);
+      }
+
+      function setSteering(event) {
+        if (state.pointer !== event.pointerId) return;
+        const rect = steerPad.getBoundingClientRect();
+        const relative = (event.clientX - rect.left) / rect.width;
+        state.steering = Math.max(-1, Math.min(1, (relative - 0.5) * 2));
+        steerPad.querySelector(".knob").style.left = `${Math.max(12, Math.min(88, relative * 100))}%`;
+      }
+
+      steerPad.addEventListener("pointerdown", event => {
+        event.preventDefault();
+        state.pointer = event.pointerId;
+        steerPad.setPointerCapture(event.pointerId);
+        steerPad.classList.add("active");
+        if (state.mode === "ready" || state.mode === "crashed") startCountdown();
+        setSteering(event);
+      });
+      steerPad.addEventListener("pointermove", setSteering);
+      const releaseSteering = event => {
+        if (state.pointer !== event.pointerId) return;
+        state.pointer = null;
+        state.steering = 0;
+        steerPad.classList.remove("active");
+        steerPad.querySelector(".knob").style.left = "50%";
+      };
+      steerPad.addEventListener("pointerup", releaseSteering);
+      steerPad.addEventListener("pointercancel", releaseSteering);
+
+      let champagnePointer = null;
+      let lastShakeY = 0;
+      let shakeAmount = 0;
+      function sprayChampagne() {
+        if (state.mode !== "finished" || state.position > 3) return;
+        champagneHint.textContent = "ポンッ！シャンパン発射！";
+        podiumScreen.classList.remove("shaking");
+        podiumScreen.classList.add("celebrating");
+        const particleCount = 18 + Math.min(18, Math.floor(shakeAmount / 12));
+        const colors = ["#ffe575", "#fff6d8", "#8be7da", "#ffffff"];
+        for (let i = 0; i < particleCount; i++) {
+          const particle = document.createElement("i");
+          particle.style.setProperty("--x", `${Math.round(Math.random() * 220 - 110)}px`);
+          particle.style.setProperty("--y", `${-Math.round(60 + Math.random() * 150)}px`);
+          particle.style.setProperty("--size", `${4 + Math.round(Math.random() * 5)}px`);
+          particle.style.setProperty("--color", colors[Math.floor(Math.random() * colors.length)]);
+          particle.style.setProperty("--duration", `${0.55 + Math.random() * 0.45}s`);
+          particle.style.setProperty("--delay", `${Math.random() * 0.12}s`);
+          sprayLayer.append(particle);
+          setTimeout(() => particle.remove(), 1200);
+        }
+        for (let avatar = 1; avatar <= 3; avatar++) {
+          const avatarSpray = document.querySelector(`#avatar-spray-${avatar}`);
+          for (let i = 0; i < 8; i++) {
+            const particle = document.createElement("i");
+            particle.style.setProperty("--x", `${Math.round(10 + Math.random() * 38)}px`);
+            particle.style.setProperty("--y", `${-Math.round(25 + Math.random() * 55)}px`);
+            particle.style.setProperty("--size", `${2 + Math.round(Math.random() * 3)}px`);
+            particle.style.setProperty("--color", colors[Math.floor(Math.random() * colors.length)]);
+            particle.style.setProperty("--duration", `${0.45 + Math.random() * 0.35}s`);
+            particle.style.setProperty("--delay", `${Math.random() * 0.18}s`);
+            avatarSpray.append(particle);
+            setTimeout(() => particle.remove(), 1000);
+          }
+        }
+        setTimeout(() => {
+          if (state.mode === "finished") champagneHint.textContent = "もう一度、上下に振って指を離そう！";
+        }, 1300);
+      }
+
+      champagneControl.addEventListener("pointerdown", event => {
+        if (state.mode !== "finished" || state.position > 3) return;
+        event.preventDefault();
+        event.stopPropagation();
+        champagnePointer = event.pointerId;
+        champagneControl.setPointerCapture(event.pointerId);
+        lastShakeY = event.clientY;
+        shakeAmount = 0;
+        shakeMeterFill.style.width = "0%";
+        podiumScreen.classList.remove("celebrating");
+        podiumScreen.classList.add("shaking");
+        champagneControl.classList.add("shaking");
+        champagneHint.textContent = "上下にシャカシャカ！";
+      });
+      champagneControl.addEventListener("pointermove", event => {
+        if (champagnePointer !== event.pointerId) return;
+        shakeAmount += Math.min(24, Math.abs(event.clientY - lastShakeY));
+        lastShakeY = event.clientY;
+        shakeMeterFill.style.width = `${Math.min(100, shakeAmount)}%`;
+      });
+      const releaseChampagne = event => {
+        if (champagnePointer !== event.pointerId) return;
+        champagnePointer = null;
+        champagneControl.classList.remove("shaking");
+        sprayChampagne();
+      };
+      champagneControl.addEventListener("pointerup", releaseChampagne);
+      champagneControl.addEventListener("pointercancel", releaseChampagne);
+      document.querySelector("#again-button").addEventListener("click", startCountdown);
+      game.addEventListener("pointerdown", event => {
+        if (podiumScreen.contains(event.target) || event.target === steerPad || steerPad.contains(event.target)) return;
+        if (state.mode === "ready" || state.mode === "crashed") startCountdown();
+      });
+      window.addEventListener("keydown", event => {
+        if (event.key === "ArrowLeft" || event.key === "a") state.steering = -1;
+        if (event.key === "ArrowRight" || event.key === "d") state.steering = 1;
+        if ((state.mode === "ready" || state.mode === "crashed") && (event.key === "Enter" || event.key === " ")) startCountdown();
+      });
+      window.addEventListener("keyup", event => {
+        if (["ArrowLeft", "ArrowRight", "a", "d"].includes(event.key)) state.steering = 0;
+      });
+      window.addEventListener("resize", resize);
+      resize();
+      updateHud();
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
