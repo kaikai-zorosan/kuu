@@ -657,10 +657,10 @@
         for (const rival of racers) {
           const remaining = state.mode === "countdown" ? rival.gridDistance : rival.distance - state.distance;
           if (remaining <= 0 || remaining > 1400) continue;
-          const depth = 1 - remaining / 1400;
+          const depth = 0.08 + (1 - remaining / 1400) * 0.38;
           const x = roadCenter(depth) + rival.lane * roadWidth(depth) * 0.43;
           const y = height * 0.43 + Math.pow(depth, 1.65) * (height * 0.57);
-          const carW = Math.max(7, Math.min(width * 0.16, 62) * (0.12 + depth * 0.88) * (state.mode === "countdown" ? 0.82 : 1));
+          const carW = Math.max(7, Math.min(width * 0.16, 62) * (0.25 + depth * 0.75) * (state.mode === "countdown" ? 0.82 : 1));
           drawFormulaCar(x, y, carW, colors[rival.color]);
         }
       }
