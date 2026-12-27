@@ -48,40 +48,38 @@
       display: block;
       width: 100%;
       height: 100%;
-      image-rendering: pixelated;
     }
 
     .topbar {
       position: absolute;
-      inset: max(18px, env(safe-area-inset-top)) 18px auto;
+      z-index: 2;
+      inset: max(16px, env(safe-area-inset-top)) 14px auto;
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
       pointer-events: none;
-      text-shadow: 0 2px 10px #1118;
+      text-shadow: 0 2px 12px #07111dbb;
     }
 
-    .brand { font-size: 11px; font-weight: 900; letter-spacing: .22em; }
-    .brand span { display: block; margin-top: 3px; color: #c7d5d7; font-size: 9px; letter-spacing: .16em; }
-    .lap { text-align: right; font-size: 11px; font-weight: 800; letter-spacing: .12em; }
-    .lap strong { display: block; margin-top: 4px; font-size: 18px; letter-spacing: .02em; }
-    .top-metrics { display: flex; align-items: flex-start; gap: 12px; }
-    .passes { text-align: right; font-size: 9px; font-weight: 800; letter-spacing: .12em; }
-    .passes strong { display: block; margin-top: 5px; font-size: 18px; letter-spacing: 0; font-variant-numeric: tabular-nums; }
-    .position { text-align: right; font-size: 9px; font-weight: 800; letter-spacing: .12em; }
-    .position strong { display: block; margin-top: 5px; font-size: 15px; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+    .brand { padding: 8px 10px; border: 1px solid #ffffff36; border-radius: 12px; background: #101c2a8c; font-size: 10px; font-weight: 900; letter-spacing: .16em; backdrop-filter: blur(12px); }
+    .brand span { display: block; margin-top: 3px; color: #d3e2ef; font-size: 8px; letter-spacing: .12em; }
+    .lap { text-align: right; font-size: 9px; font-weight: 800; letter-spacing: .1em; }
+    .lap strong { display: block; margin-top: 4px; font-size: 15px; letter-spacing: .02em; }
+    .top-metrics { display: flex; align-items: stretch; gap: 5px; padding: 5px; border: 1px solid #ffffff36; border-radius: 13px; background: #101c2a8c; backdrop-filter: blur(12px); }
+    .passes, .position { min-width: 39px; padding: 2px 4px; text-align: center; font-size: 8px; font-weight: 800; letter-spacing: .08em; }
+    .passes strong, .position strong { display: block; margin-top: 3px; font-size: 14px; letter-spacing: 0; font-variant-numeric: tabular-nums; }
 
     .speed {
       position: absolute;
-      top: 18%;
+      top: 17%;
       left: 50%;
       transform: translateX(-50%);
       text-align: center;
       pointer-events: none;
-      text-shadow: 0 2px 12px #17212680;
+      text-shadow: 0 3px 22px #082044aa;
     }
 
-    .speed strong { display: block; font-size: clamp(40px, 13vw, 58px); line-height: .92; font-weight: 900; letter-spacing: -.06em; font-variant-numeric: tabular-nums; }
+    .speed strong { display: block; font-size: clamp(42px, 14vw, 62px); line-height: .92; font-weight: 900; letter-spacing: -.06em; font-variant-numeric: tabular-nums; }
     .speed span { display: block; margin-top: 6px; font-size: 9px; font-weight: 800; letter-spacing: .25em; color: #eff7f1; }
 
     .message {
@@ -109,12 +107,13 @@
       width: 200px;
       padding: 12px;
       transform: translate(-50%, -50%);
-      background: #10171bd9;
-      border: 3px solid #f2f5ed;
-      box-shadow: 4px 4px 0 #10171b;
+      background: #101b2cdd;
+      border: 1px solid #ffffff66;
+      border-radius: 22px;
+      box-shadow: 0 18px 48px #07132280;
       text-align: center;
       pointer-events: none;
-      image-rendering: pixelated;
+      backdrop-filter: blur(14px);
     }
 
     .starting-countdown.hidden { display: none; }
@@ -130,13 +129,13 @@
       inset: auto 16px max(18px, env(safe-area-inset-bottom));
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
       pointer-events: none;
     }
 
-    .stats { display: flex; justify-content: space-between; align-items: end; padding: 0 4px; }
-    .stat { font-size: 9px; color: #d7e0da; font-weight: 800; letter-spacing: .14em; }
-    .stat strong { display: block; margin-top: 3px; color: white; font-size: 16px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+    .stats { display: flex; justify-content: space-between; align-items: end; padding: 9px 12px; border: 1px solid #ffffff32; border-radius: 14px; background: #101c2a80; backdrop-filter: blur(12px); }
+    .stat { font-size: 8px; color: #d7e0da; font-weight: 800; letter-spacing: .14em; }
+    .stat strong { display: block; margin-top: 3px; color: white; font-size: 14px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
     .stat.right { text-align: right; }
 
     .steer {
@@ -145,10 +144,11 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       align-items: center;
-      border: 1px solid #ffffff40;
-      border-radius: 18px;
-      background: #10171ba8;
-      backdrop-filter: blur(8px);
+      border: 1px solid #ffffff72;
+      border-radius: 24px;
+      background: linear-gradient(145deg, #16263ad9, #07111dcc);
+      box-shadow: 0 12px 30px #07132275, inset 0 1px #ffffff38;
+      backdrop-filter: blur(14px);
       pointer-events: auto;
       touch-action: none;
       overflow: hidden;
@@ -172,9 +172,9 @@
       left: 50%;
       width: 48px;
       height: 54px;
-      border-radius: 13px;
-      background: #d8f36a;
-      box-shadow: 0 2px 12px #0004;
+      border-radius: 16px;
+      background: linear-gradient(145deg, #f8d365, #ee9f32);
+      box-shadow: 0 4px 16px #ee9f3266, inset 0 1px #fff9;
       transform: translateX(-50%);
       transition: left .06s linear;
       pointer-events: none;
@@ -202,11 +202,8 @@
       justify-content: space-evenly;
       padding: max(18px, env(safe-area-inset-top)) 18px max(18px, env(safe-area-inset-bottom));
       overflow: hidden;
-      background:
-        linear-gradient(#172b43e8, #172b43e8),
-        repeating-linear-gradient(0deg, #263b54 0 8px, #20334b 8px 16px);
+      background: radial-gradient(ellipse at 50% 25%, #345a7f 0, #14283f 65%, #0c1828 100%);
       text-align: center;
-      image-rendering: pixelated;
     }
 
     .podium-screen.hidden { display: none; }
@@ -219,15 +216,16 @@
       align-items: center;
       justify-content: center;
       flex: 0 0 auto;
-      border: 4px solid #fff2ad;
-      background: #efb834;
-      box-shadow: 0 5px 0 #9b5b24, 5px 5px 0 #0c1725;
+      border: 2px solid #fff2ad;
+      border-radius: 18px;
+      background: linear-gradient(145deg, #ffd45e, #d68c1b);
+      box-shadow: 0 12px 28px #0005;
       color: #56350d;
       transform: rotate(-4deg);
     }
 
-    .podium-medal.silver { border-color: #f4f6f7; background: #b8c4ca; box-shadow: 0 5px 0 #687983, 5px 5px 0 #0c1725; color: #33434b; }
-    .podium-medal.bronze { border-color: #ffe0b6; background: #cd8350; box-shadow: 0 5px 0 #794122, 5px 5px 0 #0c1725; color: #532c17; }
+    .podium-medal.silver { border-color: #f4f6f7; background: linear-gradient(145deg, #e1edf4, #8498a7); box-shadow: 0 12px 28px #0005; color: #33434b; }
+    .podium-medal.bronze { border-color: #ffe0b6; background: linear-gradient(145deg, #edb17b, #a9552f); box-shadow: 0 12px 28px #0005; color: #532c17; }
     .podium-medal.none { visibility: hidden; }
     .medal-star { font-size: 30px; line-height: 1; }
     .medal-name { margin-top: 3px; font-size: 9px; font-weight: 1000; letter-spacing: .12em; }
@@ -238,31 +236,31 @@
 
     .podium-stage { width: min(100%, 310px); height: 185px; display: flex; align-items: flex-end; justify-content: center; gap: 8px; }
     .podium-column { width: 29%; display: flex; flex-direction: column; align-items: center; }
-    .podium-person { position: relative; width: 52px; height: 76px; margin-bottom: 4px; --suit: #d85e4f; --helmet: #f08655; }
+    .podium-person { position: relative; width: 52px; height: 76px; margin-bottom: 4px; --suit: #d85e4f; --helmet: #f08655; filter: drop-shadow(0 8px 10px #05101b80); }
     .podium-person.player { filter: drop-shadow(0 0 5px #fff); }
     .podium-person.player::after { content: "YOU"; position: absolute; top: -10px; left: 50%; padding: 1px 4px; background: #d8f36a; color: #17211d; font-size: 7px; font-weight: 1000; transform: translateX(-50%); }
-    .avatar-helmet { position: absolute; top: 1px; left: 15px; width: 22px; height: 20px; border: 3px solid #1a2430; background: var(--helmet); box-shadow: 3px 3px 0 #0c1725; }
-    .avatar-face { position: absolute; top: 13px; left: 20px; width: 12px; height: 6px; background: #f2bf88; }
-    .avatar-body { position: absolute; top: 22px; left: 13px; width: 26px; height: 27px; border: 3px solid #1a2430; background: var(--suit); box-shadow: 3px 3px 0 #0c1725; }
-    .avatar-arm { position: absolute; top: 25px; left: 36px; width: 8px; height: 22px; border: 2px solid #1a2430; background: var(--suit); transform: rotate(-20deg); transform-origin: top center; }
-    .avatar-legs { position: absolute; top: 48px; left: 16px; width: 8px; height: 17px; background: #263448; box-shadow: 13px 0 #263448, 0 4px #111a26, 13px 4px #111a26; }
-    .avatar-bottle { position: absolute; z-index: 1; top: 17px; left: 39px; width: 9px; height: 19px; border: 2px solid #eef1ca; background: #58a665; transform: rotate(17deg); transform-origin: 50% 100%; }
+    .avatar-helmet { position: absolute; top: 1px; left: 13px; width: 26px; height: 23px; border: 2px solid #172536; border-radius: 11px 11px 7px 7px; background: linear-gradient(145deg, #fff, var(--helmet) 45%, #26384b); box-shadow: inset 0 3px 4px #fff8; }
+    .avatar-face { position: absolute; top: 14px; left: 18px; width: 16px; height: 8px; border-radius: 3px; background: #f2bf88; }
+    .avatar-body { position: absolute; top: 24px; left: 12px; width: 29px; height: 29px; border: 2px solid #1a2430; border-radius: 9px 9px 5px 5px; background: linear-gradient(120deg, #fff5, transparent 38%), var(--suit); box-shadow: inset -4px 0 #0002; }
+    .avatar-arm { position: absolute; top: 27px; left: 36px; width: 9px; height: 24px; border: 2px solid #1a2430; border-radius: 7px; background: linear-gradient(90deg, #fff4, transparent), var(--suit); transform: rotate(-20deg); transform-origin: top center; }
+    .avatar-legs { position: absolute; top: 50px; left: 16px; width: 9px; height: 16px; border-radius: 0 0 4px 4px; background: #263448; box-shadow: 12px 0 #354963; }
+    .avatar-bottle { position: absolute; z-index: 1; top: 17px; left: 39px; width: 9px; height: 19px; border: 1px solid #eef1ca; border-radius: 3px 3px 5px 5px; background: linear-gradient(90deg, #a6d88c, #297a49); transform: rotate(17deg); transform-origin: 50% 100%; }
     .avatar-bottle::before { position: absolute; top: -6px; left: 1px; width: 3px; height: 5px; background: #f7d76c; content: ""; }
     .avatar-spray { position: absolute; top: 3px; right: -10px; width: 30px; height: 30px; pointer-events: none; }
-    .avatar-spray i { position: absolute; right: 0; bottom: 0; width: var(--size); height: var(--size); background: var(--color); animation: spray-burst var(--duration) steps(5, end) var(--delay) forwards; }
+    .avatar-spray i { position: absolute; right: 0; bottom: 0; width: var(--size); height: var(--size); border-radius: 50%; background: var(--color); box-shadow: 0 0 8px var(--color); animation: spray-burst var(--duration) ease-out var(--delay) forwards; }
     .podium-column.second .podium-person { --suit: #43a3d1; --helmet: #6bc9e8; }
     .podium-column.first .podium-person { --suit: #d85e4f; --helmet: #f08655; }
     .podium-column.third .podium-person { --suit: #7656bd; --helmet: #a98be5; }
-    .podium-screen:not(.hidden) .podium-person { animation: avatar-cheer .38s steps(2, end) infinite alternate; }
-    .podium-screen:not(.hidden) .avatar-bottle { animation: avatar-bottle-shake .2s steps(2, end) infinite alternate; }
-    .podium-screen.shaking .podium-person { animation-duration: .12s; }
-    .podium-screen.shaking .avatar-bottle { animation-duration: .08s; }
+    .podium-screen:not(.hidden) .podium-person { animation: avatar-cheer .55s ease-in-out infinite alternate; }
+    .podium-screen:not(.hidden) .avatar-bottle { animation: avatar-bottle-shake .35s ease-in-out infinite alternate; }
+    .podium-screen.shaking .podium-person { animation-duration: .18s; }
+    .podium-screen.shaking .avatar-bottle { animation-duration: .12s; }
     .podium-screen.celebrating .podium-person { animation-duration: .24s; }
-    .podium-block { width: 100%; display: grid; place-items: center; border: 3px solid #dce8e5; border-bottom: 0; color: #fff; font-size: 27px; font-weight: 1000; text-shadow: 2px 2px #283342; }
-    .podium-column.first .podium-block { height: 92px; background: #b28335; }
-    .podium-column.second .podium-block { height: 66px; background: #728994; }
-    .podium-column.third .podium-block { height: 48px; background: #965c3c; }
-    .no-podium-message { display: none; width: min(100%, 310px); padding: 28px 18px; border: 3px solid #728994; background: #101e2ddd; box-shadow: 4px 4px 0 #080e14; }
+    .podium-block { width: 100%; display: grid; place-items: center; border: 1px solid #ffffffb3; border-radius: 14px 14px 0 0; color: #fff; font-size: 27px; font-weight: 1000; text-shadow: 0 2px 6px #18283a88; box-shadow: 0 10px 24px #0003; }
+    .podium-column.first .podium-block { height: 92px; background: linear-gradient(145deg, #e9b848, #946321); }
+    .podium-column.second .podium-block { height: 66px; background: linear-gradient(145deg, #a9bdca, #4c6275); }
+    .podium-column.third .podium-block { height: 48px; background: linear-gradient(145deg, #d2905e, #75442e); }
+    .no-podium-message { display: none; width: min(100%, 310px); padding: 28px 18px; border: 1px solid #728994; border-radius: 20px; background: #101e2ddd; box-shadow: 0 14px 32px #0005; }
     .no-podium-message strong { display: block; color: #c7d5d7; font-size: 16px; letter-spacing: .12em; }
     .no-podium-message span { display: block; margin-top: 10px; color: #edf2eb; font-size: 12px; line-height: 1.7; }
     .podium-screen.no-podium .podium-medal,
@@ -279,9 +277,10 @@
       gap: 12px;
       padding: 14px;
       overflow: hidden;
-      border: 3px solid #f4d96d;
+      border: 1px solid #f4d96d99;
+      border-radius: 20px;
       background: #101e2ddd;
-      box-shadow: 4px 4px 0 #08101c;
+      box-shadow: 0 14px 32px #0005;
       text-align: left;
       touch-action: none;
       user-select: none;
@@ -293,10 +292,10 @@
     .champagne-copy span { display: block; margin-top: 4px; color: #edf2eb; font-size: 10px; }
     .shake-meter { height: 8px; margin-top: 8px; border: 1px solid #dbe5dc; background: #263544; }
     .shake-meter i { display: block; width: 0; height: 100%; background: #d8f36a; }
-    .champagne-control.shaking .champagne-bottle { animation: shake-bottle .1s steps(2, end) infinite alternate; }
+    .champagne-control.shaking .champagne-bottle { animation: shake-bottle .14s ease-in-out infinite alternate; }
     .spray-layer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-    .spray-layer i { position: absolute; left: 50%; bottom: 25px; width: var(--size); height: var(--size); background: var(--color); box-shadow: 2px 2px #fff8; animation: spray-burst var(--duration) steps(5, end) var(--delay) forwards; }
-    .again-button { padding: 12px 22px; border: 3px solid #e9f4bd; background: #d8f36a; color: #17211d; font: inherit; font-size: 12px; font-weight: 1000; letter-spacing: .08em; box-shadow: 4px 4px 0 #080e14; touch-action: manipulation; }
+    .spray-layer i { position: absolute; left: 50%; bottom: 25px; width: var(--size); height: var(--size); border-radius: 50%; background: var(--color); box-shadow: 0 0 10px var(--color); animation: spray-burst var(--duration) ease-out var(--delay) forwards; }
+    .again-button { padding: 13px 24px; border: 1px solid #fff8; border-radius: 16px; background: linear-gradient(145deg, #ffe27a, #e8a82f); color: #17211d; font: inherit; font-size: 12px; font-weight: 1000; letter-spacing: .08em; box-shadow: 0 10px 25px #0004; touch-action: manipulation; }
 
     @keyframes spray-burst {
       to { transform: translate(var(--x), var(--y)) rotate(220deg); opacity: 0; }
@@ -473,12 +472,13 @@
 
       function resize() {
         const rect = game.getBoundingClientRect();
-        const pixelSize = 3;
-        width = Math.max(1, Math.round(rect.width / pixelSize));
-        height = Math.max(1, Math.round(rect.height / pixelSize));
-        canvas.width = width;
-        canvas.height = height;
-        ctx.imageSmoothingEnabled = false;
+        const ratio = Math.min(2, window.devicePixelRatio || 1);
+        width = Math.max(1, rect.width);
+        height = Math.max(1, rect.height);
+        canvas.width = Math.round(width * ratio);
+        canvas.height = Math.round(height * ratio);
+        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+        ctx.imageSmoothingEnabled = true;
       }
 
       function trackCurve(world) {
@@ -489,95 +489,181 @@
         const world = state.distance + depth * 940;
         const cameraWorld = state.distance + 0.92 * 940;
         const bend = trackCurve(world) - trackCurve(cameraWorld);
-        const halfRoad = roadWidth(depth) * 0.56;
-        return Math.max(halfRoad, Math.min(width - halfRoad, width * 0.5 + bend * width * 0.48));
+        return width * 0.5 + bend * width * 0.48 - state.lane * roadWidth(depth) * 0.43;
       }
 
       function roadWidth(depth) {
-        return width * (0.105 + depth * 0.82);
+        return width * (0.1 + depth * 0.9);
       }
 
       function drawBackground() {
-        ctx.fillStyle = "#72bed6";
-        ctx.fillRect(0, 0, width, height * 0.43);
-        ctx.fillStyle = "#a8d8cc";
-        ctx.fillRect(0, height * 0.36, width, height * 0.12);
+        const horizon = height * 0.405;
+        const sky = ctx.createLinearGradient(0, 0, 0, horizon);
+        sky.addColorStop(0, "#2877c8");
+        sky.addColorStop(0.58, "#70b8f1");
+        sky.addColorStop(1, "#e6f4ff");
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, width, horizon);
 
-        ctx.fillStyle = "#71965f";
-        ctx.beginPath();
-        ctx.moveTo(0, height * 0.43);
-        for (let x = 0; x <= width + 4; x += 4) {
-          const y = height * (0.42 + Math.sin(x * 0.017) * 0.012 + Math.sin(x * 0.043 + 1) * 0.008);
-          ctx.lineTo(x, y);
+        const sun = ctx.createRadialGradient(width * 0.25, horizon * 0.8, 2, width * 0.25, horizon * 0.8, width * 0.36);
+        sun.addColorStop(0, "#fffce2b8");
+        sun.addColorStop(0.25, "#fff6c244");
+        sun.addColorStop(1, "#fff6c200");
+        ctx.fillStyle = sun;
+        ctx.fillRect(0, 0, width, horizon);
+
+        for (let i = 0; i < 7; i++) {
+          const x = ((i * 173 + state.distance * 0.006) % (width + 120)) - 60;
+          const y = horizon * (0.18 + (i % 3) * 0.17);
+          const cloudW = width * (0.12 + (i % 4) * 0.025);
+          ctx.fillStyle = "#ffffff9c";
+          ctx.beginPath();
+          ctx.ellipse(x, y, cloudW * 0.45, cloudW * 0.13, 0, 0, Math.PI * 2);
+          ctx.ellipse(x - cloudW * 0.18, y + 1, cloudW * 0.22, cloudW * 0.11, 0, 0, Math.PI * 2);
+          ctx.ellipse(x + cloudW * 0.16, y + 1, cloudW * 0.25, cloudW * 0.12, 0, 0, Math.PI * 2);
+          ctx.fill();
         }
-        ctx.lineTo(width, height * 0.62);
-        ctx.lineTo(0, height * 0.62);
+
+        const farHill = ctx.createLinearGradient(0, horizon * 0.75, 0, horizon * 1.15);
+        farHill.addColorStop(0, "#80b68e");
+        farHill.addColorStop(1, "#477d62");
+        ctx.fillStyle = farHill;
+        ctx.beginPath();
+        ctx.moveTo(0, horizon * 0.91);
+        ctx.quadraticCurveTo(width * 0.19, horizon * 0.68, width * 0.39, horizon * 0.91);
+        ctx.quadraticCurveTo(width * 0.68, horizon * 0.65, width, horizon * 0.88);
+        ctx.lineTo(width, height);
+        ctx.lineTo(0, height);
         ctx.closePath();
         ctx.fill();
-        ctx.fillStyle = "#84a96b";
-        ctx.fillRect(0, height * 0.48, width, height * 0.52);
+
+        const field = ctx.createLinearGradient(0, horizon, 0, height);
+        field.addColorStop(0, "#618961");
+        field.addColorStop(1, "#234437");
+        ctx.fillStyle = field;
+        ctx.fillRect(0, horizon, width, height - horizon);
+
+        drawBackgroundCrowd(horizon);
+      }
+
+      function drawBackgroundCrowd(horizon) {
+        const railY = horizon * 1.04;
+        ctx.fillStyle = "#263b4b";
+        ctx.fillRect(0, railY, width, Math.max(2, height * 0.005));
+        const seats = ctx.createLinearGradient(0, railY, 0, railY + height * 0.12);
+        seats.addColorStop(0, "#707a82");
+        seats.addColorStop(1, "#303d4a");
+        ctx.fillStyle = seats;
+        ctx.beginPath();
+        ctx.moveTo(0, railY + 2);
+        ctx.lineTo(width, railY + 2);
+        ctx.lineTo(width, railY + height * 0.11);
+        ctx.lineTo(0, railY + height * 0.055);
+        ctx.closePath();
+        ctx.fill();
+        for (let i = 0; i < 140; i++) {
+          const x = (i / 140) * width;
+          const y = railY + height * 0.015 + (i % 5) * height * 0.008;
+          ctx.fillStyle = ["#eef4f7", "#e95252", "#f0bf45", "#3978a8", "#2a3342"][i % 5];
+          ctx.beginPath();
+          ctx.arc(x, y, Math.max(0.8, width * 0.0025), 0, Math.PI * 2);
+          ctx.fill();
+        }
+        for (let i = 0; i < 9; i++) {
+          const x = i * width / 8;
+          ctx.strokeStyle = "#edf2efbb";
+          ctx.lineWidth = Math.max(1, width * 0.004);
+          ctx.beginPath();
+          ctx.moveTo(x, railY - height * 0.04);
+          ctx.lineTo(x, railY + height * 0.02);
+          ctx.stroke();
+        }
       }
 
       function drawTrackside() {
-        for (let i = 0; i < 12; i++) {
-          const depth = ((i / 12 + state.distance * 0.002) % 1) * 0.82 + 0.08;
-          const y = height * 0.43 + Math.pow(depth, 1.65) * (height * 0.57);
+        for (let i = 0; i < 16; i++) {
+          const depth = ((i / 16 + state.distance * 0.0014) % 1) * 0.8 + 0.12;
+          const y = height * 0.405 + Math.pow(depth, 1.65) * (height * 0.595);
           const center = roadCenter(depth);
           const halfRoad = roadWidth(depth) * 0.56;
-          const size = 3 + depth * 9;
+          const size = 2 + depth * 5;
           for (const side of [-1, 1]) {
-            const x = center + side * (halfRoad + size * 1.3);
-            ctx.fillStyle = "#584633";
-            ctx.fillRect(x - size * 0.15, y - size * 0.15, size * 0.3, size * 0.9);
-            ctx.fillStyle = i % 2 ? "#3b8748" : "#4b9d50";
-            ctx.fillRect(x - size * 0.5, y - size * 0.9, size, size * 0.65);
-            ctx.fillRect(x - size * 0.35, y - size * 1.25, size * 0.7, size * 0.45);
-            ctx.fillStyle = "#70b952";
-            ctx.fillRect(x - size * 0.2, y - size * 1.15, size * 0.35, size * 0.18);
+            const x = center + side * (halfRoad + size * 1.5);
+            ctx.fillStyle = "#e7ecec";
+            ctx.fillRect(x, y, Math.max(1, size * 0.12), size * 0.8);
+            ctx.fillStyle = i % 2 ? "#e95050" : "#f7f4ec";
+            ctx.fillRect(x - size * 0.1, y + size * 0.16, size * 0.42, size * 0.12);
+            ctx.fillStyle = "#293b48";
+            ctx.fillRect(x - size * 0.3, y - size * 0.25, size * 0.55, size * 0.08);
           }
         }
       }
 
       function drawRoad() {
-        const horizon = height * 0.43;
-        const slices = 64;
-        for (let i = 0; i < slices; i++) {
-          const near = i / slices;
-          const far = (i + 1) / slices;
-          const y1 = horizon + Math.pow(near, 1.65) * (height - horizon);
-          const y2 = horizon + Math.pow(far, 1.65) * (height - horizon);
-          const c1 = roadCenter(near);
-          const c2 = roadCenter(far);
-          const w1 = roadWidth(near);
-          const w2 = roadWidth(far);
-          const stripe = Math.floor((state.distance * 0.2 + i) / 3) % 2 === 0;
-          ctx.fillStyle = stripe ? "#f1f0e8" : "#e8d85b";
-          ctx.beginPath();
-          ctx.moveTo(c1 - w1 * 0.56, y1);
-          ctx.lineTo(c1 + w1 * 0.56, y1);
-          ctx.lineTo(c2 + w2 * 0.56, y2);
-          ctx.lineTo(c2 - w2 * 0.56, y2);
-          ctx.closePath();
-          ctx.fill();
-          ctx.fillStyle = stripe ? "#454b4e" : "#41474a";
-          ctx.beginPath();
-          ctx.moveTo(c1 - w1 * 0.5, y1);
-          ctx.lineTo(c1 + w1 * 0.5, y1);
-          ctx.lineTo(c2 + w2 * 0.5, y2);
-          ctx.lineTo(c2 - w2 * 0.5, y2);
-          ctx.closePath();
-          ctx.fill();
-          ctx.fillStyle = "#f4f1e8";
-          for (const marker of [-0.17, 0.17]) {
-            const markerWidth1 = w1 * 0.006;
-            const markerWidth2 = w2 * 0.006;
+        const horizon = height * 0.405;
+        const points = [];
+        for (let i = 0; i <= 70; i++) {
+          const depth = i / 70;
+          const y = horizon + Math.pow(depth, 1.65) * (height - horizon);
+          const center = roadCenter(depth);
+          const road = roadWidth(depth);
+          points.push({ y, left: center - road * 0.5, right: center + road * 0.5, center, depth });
+        }
+
+        ctx.beginPath();
+        ctx.moveTo(points[0].left, points[0].y);
+        for (const point of points) ctx.lineTo(point.left, point.y);
+        for (let i = points.length - 1; i >= 0; i--) ctx.lineTo(points[i].right, points[i].y);
+        ctx.closePath();
+        const asphalt = ctx.createLinearGradient(0, horizon, 0, height);
+        asphalt.addColorStop(0, "#565c62");
+        asphalt.addColorStop(0.65, "#323940");
+        asphalt.addColorStop(1, "#252b31");
+        ctx.fillStyle = asphalt;
+        ctx.fill();
+
+        for (let i = 2; i < points.length; i += 4) {
+          const a = points[i - 1];
+          const b = points[i];
+          const stripe = Math.floor(state.distance / 18 + i / 4) % 2 === 0;
+          ctx.fillStyle = stripe ? "#f5f2e9" : "#e94c4c";
+          for (const side of [-1, 1]) {
+            const ax = a.center + side * roadWidth(a.depth) * 0.515;
+            const bx = b.center + side * roadWidth(b.depth) * 0.515;
+            const thicknessA = roadWidth(a.depth) * 0.035;
+            const thicknessB = roadWidth(b.depth) * 0.035;
             ctx.beginPath();
-            ctx.moveTo(c1 + w1 * marker - markerWidth1, y1);
-            ctx.lineTo(c1 + w1 * marker + markerWidth1, y1);
-            ctx.lineTo(c2 + w2 * marker + markerWidth2, y2);
-            ctx.lineTo(c2 + w2 * marker - markerWidth2, y2);
+            ctx.moveTo(ax - thicknessA, a.y);
+            ctx.lineTo(ax + thicknessA, a.y);
+            ctx.lineTo(bx + thicknessB, b.y);
+            ctx.lineTo(bx - thicknessB, b.y);
             ctx.closePath();
             ctx.fill();
+          }
+        }
+
+        ctx.strokeStyle = "#ffffffa8";
+        ctx.lineWidth = Math.max(1.2, width * 0.007);
+        for (const side of [-1, 1]) {
+          ctx.beginPath();
+          points.forEach((point, index) => {
+            const x = point.center + side * roadWidth(point.depth) * 0.47;
+            if (index === 0) ctx.moveTo(x, point.y);
+            else ctx.lineTo(x, point.y);
+          });
+          ctx.stroke();
+        }
+
+        for (const marker of [-1 / 3, 1 / 3]) {
+          for (let i = 0; i < points.length - 3; i += 5) {
+            const a = points[i];
+            const b = points[i + 2];
+            ctx.strokeStyle = "#e7e8e4b0";
+            ctx.lineWidth = Math.max(1, roadWidth(a.depth) * 0.009);
+            ctx.beginPath();
+            ctx.moveTo(a.center + roadWidth(a.depth) * marker, a.y);
+            ctx.lineTo(b.center + roadWidth(b.depth) * marker, b.y);
+            ctx.stroke();
           }
         }
 
@@ -587,29 +673,29 @@
           const center = roadCenter(depth);
           const road = roadWidth(depth);
           const y = horizon + Math.pow(depth, 1.65) * (height - horizon);
-          const tile = road / 12;
-          for (let i = 0; i < 12; i++) {
+          const tile = road / 14;
+          for (let i = 0; i < 14; i++) {
             ctx.fillStyle = i % 2 ? "#f4f4eb" : "#202528";
-            ctx.fillRect(center - road * 0.5 + tile * i, y - 3, tile + 1, 6);
+            ctx.fillRect(center - road * 0.5 + tile * i, y - Math.max(2, depth * 9), tile + 1, Math.max(3, depth * 18));
           }
         }
       }
 
       function drawSpeedLines() {
         if (state.speed < 220) return;
-        const intensity = Math.min(1, (state.speed - 220) / 140);
-        const horizon = height * 0.43;
+        const intensity = Math.min(1, (state.speed - 220) / 220);
+        const horizon = height * 0.405;
         ctx.save();
         ctx.lineCap = "round";
-        for (let i = 0; i < 18; i++) {
-          const phase = (i / 18 + state.distance * 0.03) % 1;
+        for (let i = 0; i < 22; i++) {
+          const phase = (i / 22 + state.distance * 0.006) % 1;
           const depth = 0.12 + phase * 0.82;
           const y = horizon + Math.pow(depth, 1.65) * (height - horizon);
-          const edge = roadCenter(depth) + roadWidth(depth) * 0.56;
-          const length = (14 + (i * 29 % 43)) * (0.5 + intensity);
-          const alpha = (0.12 + intensity * 0.3) * (0.45 + depth * 0.55);
-          ctx.strokeStyle = `rgba(247, 255, 232, ${alpha})`;
-          ctx.lineWidth = 1 + depth * 1.5;
+          const edge = roadCenter(depth) + roadWidth(depth) * 0.59;
+          const length = height * (0.015 + (i * 29 % 43) / 1200) * (0.5 + intensity);
+          const alpha = (0.06 + intensity * 0.16) * (0.45 + depth * 0.55);
+          ctx.strokeStyle = `rgba(255, 255, 255, ${alpha})`;
+          ctx.lineWidth = 0.7 + depth * 1.2;
           for (const side of [-1, 1]) {
             ctx.beginPath();
             ctx.moveTo(edge + side * 5, y);
@@ -625,32 +711,69 @@
         ctx.save();
         ctx.translate(x, y);
         ctx.rotate(tilt);
+        ctx.shadowColor = "#0008";
+        ctx.shadowBlur = carW * 0.22;
         ctx.fillStyle = "#0007";
         ctx.beginPath();
-        ctx.ellipse(0, carH * 0.35, carW * 0.7, carH * 0.2, 0, 0, Math.PI * 2);
+        ctx.ellipse(0, carH * 0.35, carW * 0.62, carH * 0.17, 0, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = "#151a1d";
-        ctx.fillRect(-carW * 0.58, -carH * 0.08, carW * 0.22, carH * 0.48);
-        ctx.fillRect(carW * 0.36, -carH * 0.08, carW * 0.22, carH * 0.48);
-        ctx.fillStyle = color;
+
+        for (const side of [-1, 1]) {
+          const tireX = side * carW * 0.36;
+          const tireGradient = ctx.createLinearGradient(tireX - carW * 0.11, 0, tireX + carW * 0.11, 0);
+          tireGradient.addColorStop(0, "#080b0f");
+          tireGradient.addColorStop(0.45, "#303941");
+          tireGradient.addColorStop(1, "#080b0f");
+          ctx.fillStyle = tireGradient;
+          ctx.beginPath();
+          ctx.roundRect(tireX - carW * 0.13, -carH * 0.12, carW * 0.25, carH * 0.39, carW * 0.08);
+          ctx.fill();
+          ctx.fillStyle = "#aeb7bd";
+          ctx.fillRect(tireX - carW * 0.065, carH * 0.05, carW * 0.13, carH * 0.04);
+        }
+
+        const body = ctx.createLinearGradient(-carW * 0.4, 0, carW * 0.4, 0);
+        body.addColorStop(0, "#202b38");
+        body.addColorStop(0.16, color);
+        body.addColorStop(0.5, "#ffffff");
+        body.addColorStop(0.72, color);
+        body.addColorStop(1, "#17202a");
+        ctx.fillStyle = body;
         ctx.beginPath();
-        ctx.moveTo(-carW * 0.36, carH * 0.45);
-        ctx.lineTo(-carW * 0.28, -carH * 0.2);
-        ctx.lineTo(-carW * 0.15, -carH * 0.52);
-        ctx.lineTo(carW * 0.15, -carH * 0.52);
-        ctx.lineTo(carW * 0.28, -carH * 0.2);
-        ctx.lineTo(carW * 0.36, carH * 0.45);
+        ctx.moveTo(-carW * 0.15, carH * 0.44);
+        ctx.quadraticCurveTo(-carW * 0.34, carH * 0.3, -carW * 0.28, -carH * 0.15);
+        ctx.lineTo(-carW * 0.2, -carH * 0.42);
+        ctx.quadraticCurveTo(0, -carH * 0.57, carW * 0.2, -carH * 0.42);
+        ctx.lineTo(carW * 0.28, -carH * 0.15);
+        ctx.quadraticCurveTo(carW * 0.34, carH * 0.3, carW * 0.15, carH * 0.44);
         ctx.closePath();
         ctx.fill();
-        ctx.fillStyle = "#f7f8f0";
-        ctx.fillRect(-carW * 0.52, carH * 0.31, carW * 1.04, carH * 0.1);
-        ctx.fillStyle = "#23292b";
+
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = "#171e27";
         ctx.beginPath();
-        ctx.ellipse(0, -carH * 0.16, carW * 0.17, carH * 0.14, 0, 0, Math.PI * 2);
+        ctx.roundRect(-carW * 0.42, carH * 0.28, carW * 0.84, carH * 0.11, carW * 0.04);
         ctx.fill();
-        ctx.fillStyle = "#f3f2e8";
-        ctx.fillRect(-carW * 0.28, carH * 0.23, carW * 0.13, carH * 0.06);
-        ctx.fillRect(carW * 0.15, carH * 0.23, carW * 0.13, carH * 0.06);
+        const wing = ctx.createLinearGradient(0, carH * 0.28, 0, carH * 0.4);
+        wing.addColorStop(0, "#f7f9fa");
+        wing.addColorStop(1, "#74818d");
+        ctx.fillStyle = wing;
+        ctx.beginPath();
+        ctx.roundRect(-carW * 0.4, carH * 0.3, carW * 0.8, carH * 0.07, carW * 0.03);
+        ctx.fill();
+        ctx.fillStyle = "#1c2834";
+        ctx.beginPath();
+        ctx.ellipse(0, -carH * 0.14, carW * 0.18, carH * 0.16, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#85c7e9";
+        ctx.beginPath();
+        ctx.ellipse(0, -carH * 0.16, carW * 0.11, carH * 0.1, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#f7f1cf";
+        ctx.beginPath();
+        ctx.ellipse(-carW * 0.22, carH * 0.2, carW * 0.035, carH * 0.025, 0, 0, Math.PI * 2);
+        ctx.ellipse(carW * 0.22, carH * 0.2, carW * 0.035, carH * 0.025, 0, 0, Math.PI * 2);
+        ctx.fill();
         ctx.restore();
       }
 
@@ -704,9 +827,136 @@
       }
 
       function drawCar() {
-        const x = roadCenter(playerDepth) + state.lane * roadWidth(playerDepth) * 0.43;
-        const y = height * 0.43 + Math.pow(playerDepth, 1.65) * (height * 0.57);
-        drawFormulaCar(x, y, Math.min(width * 0.16, 62), "#d8f36a", state.steering * 0.09);
+        const horizon = height * 0.405;
+        const hoodTop = height * 0.64;
+        const hood = ctx.createLinearGradient(0, hoodTop, 0, height * 0.9);
+        hood.addColorStop(0, "#ffe65c");
+        hood.addColorStop(0.32, "#e9ae22");
+        hood.addColorStop(1, "#9d5a12");
+        ctx.fillStyle = hood;
+        ctx.beginPath();
+        ctx.moveTo(width * 0.32, height);
+        ctx.quadraticCurveTo(width * 0.38, hoodTop, width * 0.5, hoodTop + height * 0.015);
+        ctx.quadraticCurveTo(width * 0.62, hoodTop, width * 0.68, height);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = "#fff4a8";
+        ctx.lineWidth = Math.max(1.5, width * 0.012);
+        ctx.beginPath();
+        ctx.moveTo(width * 0.37, height);
+        ctx.quadraticCurveTo(width * 0.42, hoodTop + height * 0.025, width * 0.5, hoodTop + height * 0.03);
+        ctx.quadraticCurveTo(width * 0.58, hoodTop + height * 0.025, width * 0.63, height);
+        ctx.stroke();
+
+        const cockpit = ctx.createLinearGradient(0, height * 0.68, 0, height);
+        cockpit.addColorStop(0, "#282d3c");
+        cockpit.addColorStop(0.4, "#101522");
+        cockpit.addColorStop(1, "#050810");
+        ctx.fillStyle = cockpit;
+        ctx.beginPath();
+        ctx.moveTo(0, height * 0.7);
+        ctx.quadraticCurveTo(width * 0.23, height * 0.67, width * 0.35, height * 0.75);
+        ctx.lineTo(width * 0.43, height);
+        ctx.lineTo(width * 0.57, height);
+        ctx.lineTo(width * 0.65, height * 0.75);
+        ctx.quadraticCurveTo(width * 0.78, height * 0.67, width, height * 0.7);
+        ctx.lineTo(width, height);
+        ctx.lineTo(0, height);
+        ctx.closePath();
+        ctx.fill();
+
+        for (const side of [-1, 1]) {
+          const tire = ctx.createLinearGradient(side < 0 ? 0 : width * 0.76, 0, side < 0 ? width * 0.25 : width, 0);
+          tire.addColorStop(0, "#05070d");
+          tire.addColorStop(0.48, "#181d28");
+          tire.addColorStop(1, "#05070d");
+          ctx.fillStyle = tire;
+          ctx.beginPath();
+          ctx.moveTo(side < 0 ? 0 : width, height * 0.72);
+          ctx.quadraticCurveTo(side < 0 ? width * 0.1 : width * 0.9, height * 0.67, side < 0 ? width * 0.24 : width * 0.76, height * 0.81);
+          ctx.lineTo(side < 0 ? width * 0.26 : width * 0.74, height);
+          ctx.lineTo(side < 0 ? 0 : width, height);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        const wheelX = width * 0.5;
+        const wheelY = height * 0.84;
+        const wheelW = width * 0.58;
+        const wheelH = height * 0.16;
+        ctx.save();
+        ctx.translate(wheelX, wheelY);
+        ctx.rotate(state.steering * -0.07);
+        ctx.strokeStyle = "#080c13";
+        ctx.lineWidth = Math.max(12, width * 0.075);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, wheelW * 0.47, wheelH * 0.43, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        const rim = ctx.createLinearGradient(0, -wheelH * 0.5, 0, wheelH * 0.45);
+        rim.addColorStop(0, "#f1f5f7");
+        rim.addColorStop(0.18, "#73808a");
+        rim.addColorStop(0.42, "#e9eff2");
+        rim.addColorStop(0.58, "#59636d");
+        rim.addColorStop(0.82, "#f8fbfc");
+        rim.addColorStop(1, "#687580");
+        ctx.strokeStyle = rim;
+        ctx.lineWidth = Math.max(6, width * 0.042);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, wheelW * 0.47, wheelH * 0.43, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        const panel = ctx.createLinearGradient(0, -wheelH * 0.26, 0, wheelH * 0.27);
+        panel.addColorStop(0, "#303a48");
+        panel.addColorStop(1, "#101722");
+        ctx.fillStyle = panel;
+        ctx.beginPath();
+        ctx.roundRect(-wheelW * 0.29, -wheelH * 0.23, wheelW * 0.58, wheelH * 0.46, 12);
+        ctx.fill();
+        ctx.strokeStyle = "#bdc8cf";
+        ctx.lineWidth = Math.max(1, width * 0.008);
+        ctx.stroke();
+        ctx.fillStyle = "#52e2b2";
+        ctx.font = `700 ${Math.max(14, width * 0.075)}px ui-monospace, monospace`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(String(Math.round(state.speed)), 0, -wheelH * 0.025);
+        ctx.fillStyle = "#dce7e9";
+        ctx.font = `600 ${Math.max(7, width * 0.028)}px system-ui, sans-serif`;
+        ctx.fillText("KM/H  ·  APEX", 0, wheelH * 0.13);
+        for (const side of [-1, 1]) {
+          ctx.fillStyle = side < 0 ? "#e34d54" : "#4da7ed";
+          ctx.beginPath();
+          ctx.arc(side * wheelW * 0.22, 0, Math.max(3, width * 0.025), 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "#f4f6f7";
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        for (const side of [-1, 1]) {
+          ctx.save();
+          ctx.translate(side < 0 ? width * 0.1 : width * 0.9, height * 0.82);
+          ctx.rotate(side * -0.2);
+          const sleeve = ctx.createLinearGradient(-width * 0.06, 0, width * 0.06, 0);
+          sleeve.addColorStop(0, "#dce3e8");
+          sleeve.addColorStop(0.5, "#586a7d");
+          sleeve.addColorStop(1, "#e9edf0");
+          ctx.fillStyle = sleeve;
+          ctx.beginPath();
+          ctx.roundRect(-width * 0.07, 0, width * 0.14, height * 0.25, 20);
+          ctx.fill();
+          ctx.strokeStyle = "#aab7c2";
+          ctx.lineWidth = 1;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        const visor = ctx.createLinearGradient(0, horizon, 0, height * 0.58);
+        visor.addColorStop(0, "#ffffff00");
+        visor.addColorStop(1, "#d5edff12");
+        ctx.fillStyle = visor;
+        ctx.fillRect(0, horizon, width, height * 0.58 - horizon);
       }
 
       function render() {
