@@ -25,11 +25,7 @@
       touch-action: none;
     }
 
-    body {
-      display: grid;
-      place-items: center;
-      background: radial-gradient(ellipse at 50% 20%, #26353a 0, #10151a 72%);
-    }
+    body { display: grid; place-items: center; background: #10151a; }
 
     #game {
       position: relative;
@@ -37,7 +33,7 @@
       height: 100dvh;
       min-height: 0;
       overflow: hidden;
-      background: #8fc9dc;
+      background: #90ccef;
       isolation: isolate;
       box-shadow: 0 20px 80px #0008;
       user-select: none;
@@ -53,7 +49,7 @@
     .topbar {
       position: absolute;
       z-index: 2;
-      inset: max(16px, env(safe-area-inset-top)) 14px auto;
+      inset: max(12px, env(safe-area-inset-top)) 12px auto;
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
@@ -61,43 +57,50 @@
       text-shadow: 0 2px 12px #07111dbb;
     }
 
-    .brand { padding: 8px 10px; border: 1px solid #ffffff36; border-radius: 12px; background: #101c2a8c; font-size: 10px; font-weight: 900; letter-spacing: .16em; backdrop-filter: blur(12px); }
-    .brand span { display: block; margin-top: 3px; color: #d3e2ef; font-size: 8px; letter-spacing: .12em; }
-    .lap { text-align: right; font-size: 9px; font-weight: 800; letter-spacing: .1em; }
-    .lap strong { display: block; margin-top: 4px; font-size: 15px; letter-spacing: .02em; }
-    .top-metrics { display: flex; align-items: stretch; gap: 5px; padding: 5px; border: 1px solid #ffffff36; border-radius: 13px; background: #101c2a8c; backdrop-filter: blur(12px); }
+    .brand { padding: 7px 10px; border: 1px solid #ffffff70; border-radius: 5px; background: linear-gradient(110deg, #0879d9ed, #0751a9ed); box-shadow: 0 3px 12px #07111d80; font-size: 10px; font-weight: 1000; letter-spacing: .1em; }
+    .brand span { display: block; margin-top: 3px; color: #e4f2ff; font-size: 7px; letter-spacing: .08em; }
+    .lap { text-align: right; font-size: 8px; font-weight: 900; letter-spacing: .1em; }
+    .lap strong { display: block; margin-top: 3px; font-size: 13px; letter-spacing: .02em; }
+    .top-metrics { display: flex; align-items: stretch; gap: 4px; padding: 4px 6px; border: 1px solid #ffffff62; border-radius: 7px; background: #101c2a9c; box-shadow: 0 3px 12px #07111d60; backdrop-filter: blur(8px); }
     .passes, .position { min-width: 39px; padding: 2px 4px; text-align: center; font-size: 8px; font-weight: 800; letter-spacing: .08em; }
     .passes strong, .position strong { display: block; margin-top: 3px; font-size: 14px; letter-spacing: 0; font-variant-numeric: tabular-nums; }
 
     .speed {
       position: absolute;
-      top: 17%;
-      left: 50%;
-      transform: translateX(-50%);
-      text-align: center;
+      top: 22%;
+      left: 14px;
+      text-align: left;
       pointer-events: none;
+      opacity: 0;
+      transition: opacity .25s ease;
       text-shadow: 0 3px 22px #082044aa;
     }
 
-    .speed strong { display: block; font-size: clamp(42px, 14vw, 62px); line-height: .92; font-weight: 900; letter-spacing: -.06em; font-variant-numeric: tabular-nums; }
-    .speed span { display: block; margin-top: 6px; font-size: 9px; font-weight: 800; letter-spacing: .25em; color: #eff7f1; }
+    #game.racing .speed { opacity: 1; }
+    .speed strong { display: block; font-size: clamp(20px, 7vw, 28px); line-height: .92; font-weight: 1000; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+    .speed span { display: block; margin-top: 4px; font-size: 7px; font-weight: 900; letter-spacing: .2em; color: #eff7f1; }
 
     .message {
       position: absolute;
-      top: 43%;
+      top: 9%;
       left: 50%;
-      width: min(84%, 340px);
-      transform: translate(-50%, -50%);
+      width: min(74%, 310px);
+      padding: 7px 10px;
+      border: 1px solid #ffffff70;
+      border-radius: 5px;
+      background: linear-gradient(110deg, #0879d9ed, #0751a9ed);
+      box-shadow: 0 4px 14px #07111d80;
+      transform: translateX(-50%);
       text-align: center;
       pointer-events: none;
       transition: opacity .2s;
     }
 
     .message.hidden { opacity: 0; }
-    .message .eyebrow { color: #d8f36a; font-size: 10px; font-weight: 900; letter-spacing: .24em; }
-    .message h1 { margin: 8px 0 7px; font-size: clamp(32px, 10vw, 46px); line-height: .98; letter-spacing: -.06em; }
-    .message p { margin: 0; color: #edf2eb; font-size: 12px; line-height: 1.7; }
-    .message .hint { margin-top: 15px; color: #d8f36a; font-size: 10px; font-weight: 800; letter-spacing: .1em; }
+    .message .eyebrow { color: #ffffff; font-size: 10px; font-weight: 1000; letter-spacing: .12em; }
+    .message h1 { margin: 3px 0; font-size: clamp(17px, 5vw, 21px); line-height: 1.1; letter-spacing: -.02em; text-shadow: 0 2px 2px #001c3d; }
+    .message p { margin: 0; color: #f5f8fc; font-size: 9px; line-height: 1.4; }
+    .message .hint { margin-top: 4px; color: #f6e96a; font-size: 8px; font-weight: 1000; letter-spacing: .08em; }
 
     .starting-countdown {
       position: absolute;
@@ -126,29 +129,31 @@
 
     .bottom-ui {
       position: absolute;
-      inset: auto 16px max(18px, env(safe-area-inset-bottom));
+      inset: auto 10px max(12px, env(safe-area-inset-bottom));
       display: flex;
-      flex-direction: column;
-      gap: 10px;
+      flex-direction: row;
+      align-items: end;
+      gap: 7px;
       pointer-events: none;
     }
 
-    .stats { display: flex; justify-content: space-between; align-items: end; padding: 9px 12px; border: 1px solid #ffffff32; border-radius: 14px; background: #101c2a80; backdrop-filter: blur(12px); }
-    .stat { font-size: 8px; color: #d7e0da; font-weight: 800; letter-spacing: .14em; }
-    .stat strong { display: block; margin-top: 3px; color: white; font-size: 14px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+    .stats { flex: 1; display: flex; justify-content: space-between; align-items: end; padding: 7px 9px; border: 1px solid #ffffff42; border-radius: 8px; background: #101c2a94; box-shadow: 0 4px 16px #07111d60; backdrop-filter: blur(8px); }
+    .stat { font-size: 7px; color: #d7e0da; font-weight: 900; letter-spacing: .1em; }
+    .stat strong { display: block; margin-top: 2px; color: white; font-size: 11px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
     .stat.right { text-align: right; }
 
     .steer {
-      height: 66px;
+      width: 92px;
+      height: 52px;
       position: relative;
       display: grid;
       grid-template-columns: 1fr 1fr;
       align-items: center;
-      border: 1px solid #ffffff72;
-      border-radius: 24px;
+      border: 1px solid #ffffff88;
+      border-radius: 11px;
       background: linear-gradient(145deg, #16263ad9, #07111dcc);
-      box-shadow: 0 12px 30px #07132275, inset 0 1px #ffffff38;
-      backdrop-filter: blur(14px);
+      box-shadow: 0 8px 22px #07132275, inset 0 1px #ffffff38;
+      backdrop-filter: blur(8px);
       pointer-events: auto;
       touch-action: none;
       overflow: hidden;
@@ -156,23 +161,23 @@
 
     .steer::before {
       position: absolute;
-      top: 15px;
-      bottom: 15px;
+      top: 10px;
+      bottom: 10px;
       left: 50%;
       width: 1px;
       background: #ffffff30;
       content: "";
     }
 
-    .steer span { color: #e5ebe6; text-align: center; font-size: 11px; font-weight: 900; letter-spacing: .18em; }
-    .steer .caption { position: absolute; top: -18px; left: 0; width: 100%; color: white; font-size: 9px; letter-spacing: .2em; text-align: center; }
+    .steer span { color: #e5ebe6; text-align: center; font-size: 10px; font-weight: 1000; letter-spacing: .04em; }
+    .steer .caption { position: absolute; top: -14px; left: 0; width: 100%; color: white; font-size: 7px; letter-spacing: .12em; text-align: center; }
     .steer .knob {
       position: absolute;
-      top: 5px;
+      top: 4px;
       left: 50%;
-      width: 48px;
-      height: 54px;
-      border-radius: 16px;
+      width: 37px;
+      height: 42px;
+      border-radius: 10px;
       background: linear-gradient(145deg, #f8d365, #ee9f32);
       box-shadow: 0 4px 16px #ee9f3266, inset 0 1px #fff9;
       transform: translateX(-50%);
@@ -186,7 +191,7 @@
       height: 100%;
       place-items: center;
       color: #1b2421;
-      font-size: 22px;
+      font-size: 17px;
       font-weight: 900;
     }
 
@@ -317,11 +322,9 @@
     }
 
     @media (max-height: 620px) {
-      .speed { top: 14%; }
-      .message { top: 39%; }
-      .steer { height: 56px; }
-      .steer .knob { height: 44px; }
-      .bottom-ui { gap: 8px; }
+      .speed { top: 21%; }
+      .steer { height: 46px; }
+      .steer .knob { height: 36px; }
       .starting-countdown { top: 40%; }
       .podium-screen { padding-top: 8px; padding-bottom: 8px; }
       .podium-stage { height: 120px; }
@@ -336,7 +339,7 @@
   <main id="game" aria-label="APEX RUN レースゲーム">
     <canvas id="track" aria-label="レースコース"></canvas>
     <header class="topbar">
-      <div class="brand">APEX RUN<span>POCKET GRAND PRIX</span></div>
+      <div class="brand">GRID BATTLE<span>FORMULA RACE</span></div>
       <div class="top-metrics">
         <div class="passes">PASS<strong id="passes">0</strong></div>
         <div class="position">POS<strong id="position">— / 11</strong></div>
@@ -350,9 +353,9 @@
       <span class="countdown-caption" id="countdown-caption">GET READY</span>
     </div>
     <section class="message" id="message">
-      <div class="eyebrow" id="eyebrow">READY, DRIVER?</div>
-      <h1 id="headline">CHASE<br>THE APEX</h1>
-      <p id="copy">ライバルを追い抜いてトップを狙おう。<br>接触しても大丈夫。親指で左右にスワイプ。</p>
+      <div class="eyebrow" id="eyebrow">激しいバトル</div>
+      <h1 id="headline">勝利をつかめ</h1>
+      <p id="copy">リアルなオーバーテイク。本物のライバル。</p>
       <div class="hint" id="hint">タップしてスタート</div>
     </section>
     <footer class="bottom-ui">
@@ -361,8 +364,8 @@
         <div class="stat right">DISTANCE<strong><span id="distance">0</span> m</strong></div>
       </div>
       <div class="steer" id="steer" aria-label="左右にスワイプしてステアリング">
-        <span class="caption">SWIPE TO STEER</span>
-        <span>◀ LEFT</span><span>RIGHT ▶</span>
+        <span class="caption">STEER</span>
+        <span>◀</span><span>▶</span>
         <div class="knob"></div>
       </div>
     </footer>
@@ -482,7 +485,7 @@
       }
 
       function trackCurve(world) {
-        return Math.sin(world * 0.00125) * 0.7 + Math.sin(world * 0.00047 + 1.3) * 0.42;
+        return Math.sin(world * 0.00125) * 0.22 + Math.sin(world * 0.00047 + 1.3) * 0.14;
       }
 
       function roadCenter(depth) {
@@ -495,139 +498,212 @@
       }
 
       function roadWidth(depth) {
-        return width * (0.1 + depth * 0.9);
+        return width * (0.18 + depth * 1.34);
+      }
+
+      function roadY(depth) {
+        return height * 0.445 + Math.pow(depth, 1.45) * (height * 0.555);
       }
 
       function drawBackground() {
-        const horizon = height * 0.405;
+        const horizon = height * 0.445;
         const sky = ctx.createLinearGradient(0, 0, 0, horizon);
-        sky.addColorStop(0, "#2877c8");
-        sky.addColorStop(0.58, "#70b8f1");
-        sky.addColorStop(1, "#e6f4ff");
+        sky.addColorStop(0, "#1769b6");
+        sky.addColorStop(0.58, "#58a9ed");
+        sky.addColorStop(1, "#e5f7ff");
         ctx.fillStyle = sky;
         ctx.fillRect(0, 0, width, horizon);
+        const apron = ctx.createLinearGradient(0, horizon, 0, height);
+        apron.addColorStop(0, "#7d8988");
+        apron.addColorStop(1, "#39484d");
+        ctx.fillStyle = apron;
+        ctx.fillRect(0, horizon, width, height - horizon);
 
-        const sun = ctx.createRadialGradient(width * 0.25, horizon * 0.8, 2, width * 0.25, horizon * 0.8, width * 0.36);
-        sun.addColorStop(0, "#fffce2b8");
-        sun.addColorStop(0.25, "#fff6c244");
+        const sun = ctx.createRadialGradient(width * 0.58, horizon * 0.68, 2, width * 0.58, horizon * 0.68, width * 0.48);
+        sun.addColorStop(0, "#fffce8cc");
+        sun.addColorStop(0.28, "#fff7d166");
         sun.addColorStop(1, "#fff6c200");
         ctx.fillStyle = sun;
         ctx.fillRect(0, 0, width, horizon);
 
-        for (let i = 0; i < 7; i++) {
-          const x = ((i * 173 + state.distance * 0.006) % (width + 120)) - 60;
-          const y = horizon * (0.18 + (i % 3) * 0.17);
-          const cloudW = width * (0.12 + (i % 4) * 0.025);
-          ctx.fillStyle = "#ffffff9c";
+        for (let i = 0; i < 6; i++) {
+          const x = ((i * 173 + state.distance * 0.002) % (width + 120)) - 60;
+          const y = horizon * (0.28 + (i % 3) * 0.2);
+          const cloudW = width * (0.15 + (i % 4) * 0.035);
+          ctx.fillStyle = "#ffffffd1";
           ctx.beginPath();
-          ctx.ellipse(x, y, cloudW * 0.45, cloudW * 0.13, 0, 0, Math.PI * 2);
-          ctx.ellipse(x - cloudW * 0.18, y + 1, cloudW * 0.22, cloudW * 0.11, 0, 0, Math.PI * 2);
-          ctx.ellipse(x + cloudW * 0.16, y + 1, cloudW * 0.25, cloudW * 0.12, 0, 0, Math.PI * 2);
+          ctx.ellipse(x, y, cloudW * 0.48, cloudW * 0.15, 0, 0, Math.PI * 2);
+          ctx.ellipse(x - cloudW * 0.18, y + 1, cloudW * 0.24, cloudW * 0.14, 0, 0, Math.PI * 2);
+          ctx.ellipse(x + cloudW * 0.17, y + 1, cloudW * 0.28, cloudW * 0.13, 0, 0, Math.PI * 2);
           ctx.fill();
         }
 
-        const farHill = ctx.createLinearGradient(0, horizon * 0.75, 0, horizon * 1.15);
-        farHill.addColorStop(0, "#80b68e");
-        farHill.addColorStop(1, "#477d62");
-        ctx.fillStyle = farHill;
-        ctx.beginPath();
-        ctx.moveTo(0, horizon * 0.91);
-        ctx.quadraticCurveTo(width * 0.19, horizon * 0.68, width * 0.39, horizon * 0.91);
-        ctx.quadraticCurveTo(width * 0.68, horizon * 0.65, width, horizon * 0.88);
-        ctx.lineTo(width, height);
-        ctx.lineTo(0, height);
-        ctx.closePath();
-        ctx.fill();
+        ctx.fillStyle = "#4a8d52";
+        ctx.fillRect(0, horizon * 0.98, width, horizon * 0.1);
+        for (let i = 0; i < 30; i++) {
+          const x = i * width / 29;
+          const treeH = height * (0.008 + (i % 4) * 0.003);
+          ctx.fillStyle = i % 2 ? "#245b3d" : "#35764b";
+          ctx.beginPath();
+          ctx.moveTo(x, horizon * 0.99);
+          ctx.lineTo(x + width * 0.008, horizon * 0.99 - treeH);
+          ctx.lineTo(x + width * 0.016, horizon * 0.99);
+          ctx.closePath();
+          ctx.fill();
+        }
 
-        const field = ctx.createLinearGradient(0, horizon, 0, height);
-        field.addColorStop(0, "#618961");
-        field.addColorStop(1, "#234437");
-        ctx.fillStyle = field;
-        ctx.fillRect(0, horizon, width, height - horizon);
-
-        drawBackgroundCrowd(horizon);
+        drawPitBuildings(horizon);
       }
 
-      function drawBackgroundCrowd(horizon) {
-        const railY = horizon * 1.04;
-        ctx.fillStyle = "#263b4b";
-        ctx.fillRect(0, railY, width, Math.max(2, height * 0.005));
-        const seats = ctx.createLinearGradient(0, railY, 0, railY + height * 0.12);
-        seats.addColorStop(0, "#707a82");
-        seats.addColorStop(1, "#303d4a");
-        ctx.fillStyle = seats;
-        ctx.beginPath();
-        ctx.moveTo(0, railY + 2);
-        ctx.lineTo(width, railY + 2);
-        ctx.lineTo(width, railY + height * 0.11);
-        ctx.lineTo(0, railY + height * 0.055);
-        ctx.closePath();
-        ctx.fill();
-        for (let i = 0; i < 140; i++) {
-          const x = (i / 140) * width;
-          const y = railY + height * 0.015 + (i % 5) * height * 0.008;
-          ctx.fillStyle = ["#eef4f7", "#e95252", "#f0bf45", "#3978a8", "#2a3342"][i % 5];
-          ctx.beginPath();
-          ctx.arc(x, y, Math.max(0.8, width * 0.0025), 0, Math.PI * 2);
+      function drawPitBuildings(horizon) {
+        const top = horizon * 0.9;
+        const bottom = horizon * 1.62;
+        for (const side of [-1, 1]) {
+          const wallPath = () => {
+            ctx.beginPath();
+            if (side < 0) {
+              ctx.moveTo(0, top);
+              ctx.lineTo(width * 0.27, horizon * 1.03);
+              ctx.lineTo(width * 0.31, bottom);
+              ctx.lineTo(0, horizon * 1.25);
+            } else {
+              ctx.moveTo(width, top);
+              ctx.lineTo(width * 0.73, horizon * 1.03);
+              ctx.lineTo(width * 0.69, bottom);
+              ctx.lineTo(width, horizon * 1.25);
+            }
+            ctx.closePath();
+          };
+          const wall = ctx.createLinearGradient(side < 0 ? 0 : width, top, side < 0 ? width * 0.3 : width * 0.7, bottom);
+          wall.addColorStop(0, "#e0e9eb");
+          wall.addColorStop(0.24, "#80939a");
+          wall.addColorStop(1, "#25343c");
+          wallPath();
+          ctx.fillStyle = wall;
           ctx.fill();
-        }
-        for (let i = 0; i < 9; i++) {
-          const x = i * width / 8;
-          ctx.strokeStyle = "#edf2efbb";
-          ctx.lineWidth = Math.max(1, width * 0.004);
+
+          ctx.save();
+          wallPath();
+          ctx.clip();
+          const windowGlass = ctx.createLinearGradient(0, top, 0, bottom);
+          windowGlass.addColorStop(0, "#8cc1d2");
+          windowGlass.addColorStop(0.45, "#456b7a");
+          windowGlass.addColorStop(1, "#1c303a");
+          for (let i = 0; i < 12; i++) {
+            const u0 = i / 12;
+            const u1 = (i + 1) / 12;
+            const topLeft = side < 0 ? width * 0.27 * u0 : width * (1 - 0.27 * u1);
+            const topRight = side < 0 ? width * 0.27 * u1 : width * (1 - 0.27 * u0);
+            const bottomLeft = side < 0 ? width * 0.31 * u0 : width * (1 - 0.31 * u1);
+            const bottomRight = side < 0 ? width * 0.31 * u1 : width * (1 - 0.31 * u0);
+            ctx.fillStyle = "#283a43";
+            ctx.beginPath();
+            ctx.moveTo(topLeft + width * 0.002, top + height * 0.04);
+            ctx.lineTo(topRight - width * 0.002, top + height * 0.04);
+            ctx.lineTo(bottomRight - width * 0.002, bottom - height * 0.025);
+            ctx.lineTo(bottomLeft + width * 0.002, bottom - height * 0.025);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillStyle = windowGlass;
+            ctx.beginPath();
+            ctx.moveTo(topLeft + width * 0.005, top + height * 0.045);
+            ctx.lineTo(topRight - width * 0.005, top + height * 0.045);
+            ctx.lineTo(bottomRight - width * 0.005, bottom - height * 0.032);
+            ctx.lineTo(bottomLeft + width * 0.005, bottom - height * 0.032);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillStyle = "#d9e8e8";
+            ctx.fillRect(side < 0 ? topLeft : topRight - width * 0.003, top + height * 0.05, width * 0.003, bottom - top - height * 0.09);
+          }
+          for (let row = 1; row <= 3; row++) {
+            const y = top + (bottom - top) * row / 4;
+            ctx.fillStyle = row === 1 ? "#dce7e6" : "#344851";
+            ctx.fillRect(0, y, width, height * (row === 1 ? 0.012 : 0.006));
+          }
+          ctx.restore();
+
+          ctx.strokeStyle = "#f4f4e9";
+          ctx.lineWidth = Math.max(2, width * 0.012);
           ctx.beginPath();
-          ctx.moveTo(x, railY - height * 0.04);
-          ctx.lineTo(x, railY + height * 0.02);
+          ctx.moveTo(side < 0 ? 0 : width, top);
+          ctx.lineTo(side < 0 ? width * 0.27 : width * 0.73, horizon * 1.03);
           ctx.stroke();
         }
+
+        ctx.fillStyle = "#172b38";
+        ctx.beginPath();
+        ctx.moveTo(0, horizon * 0.88);
+        ctx.lineTo(width * 0.36, horizon * 0.98);
+        ctx.lineTo(width * 0.36, horizon * 1.05);
+        ctx.lineTo(0, horizon * 0.93);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = "#6e8792";
+        ctx.lineWidth = Math.max(2, width * 0.009);
+        for (let i = 0; i < 6; i++) {
+          const x = width * i * 0.07;
+          ctx.beginPath();
+          ctx.moveTo(x, horizon * 0.88 + x * 0.1);
+          ctx.lineTo(x + width * 0.08, horizon * 1.04);
+          ctx.stroke();
+        }
+
+        const bridgeY = horizon * 0.93;
+        ctx.fillStyle = "#e8f4e8";
+        ctx.fillRect(width * 0.34, bridgeY, width * 0.32, height * 0.017);
+        ctx.fillStyle = "#46bf8e";
+        ctx.fillRect(width * 0.35, bridgeY + height * 0.003, width * 0.3, height * 0.009);
+        ctx.fillStyle = "#173b40";
+        ctx.font = `900 ${Math.max(4, width * 0.018)}px system-ui, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.fillText("GRID BATTLE   •   FORMULA RACE", width * 0.5, bridgeY + height * 0.01);
       }
 
       function drawTrackside() {
-        const sceneryOffset = state.distance * 0.0011;
-        for (let i = 0; i < 17; i++) {
-          const depth = ((i / 17 + sceneryOffset) % 1) * 0.82 + 0.1;
-          const y = height * 0.405 + Math.pow(depth, 1.65) * (height * 0.595);
-          const center = roadCenter(depth);
-          const halfRoad = roadWidth(depth) * 0.56;
-          const size = height * (0.012 + depth * 0.055);
-          for (const side of [-1, 1]) {
-            const x = center + side * (halfRoad + size * 0.74);
-            ctx.fillStyle = "#3e6449";
+        const horizon = height * 0.445;
+        for (const side of [-1, 1]) {
+          ctx.beginPath();
+          for (let i = 0; i <= 42; i++) {
+            const depth = i / 42;
+            const x = roadCenter(depth) + side * roadWidth(depth) * 0.53;
+            const y = roadY(depth);
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.strokeStyle = "#d8e0df";
+          ctx.lineWidth = Math.max(1, width * 0.004);
+          ctx.stroke();
+          ctx.beginPath();
+          for (let i = 0; i <= 42; i++) {
+            const depth = i / 42;
+            const x = roadCenter(depth) + side * roadWidth(depth) * 0.57;
+            const y = roadY(depth) - height * (0.006 + depth * 0.028);
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.strokeStyle = "#667981";
+          ctx.lineWidth = Math.max(1, width * 0.006);
+          ctx.stroke();
+          for (let i = 1; i < 30; i++) {
+            const depth = i / 30;
+            const x = roadCenter(depth) + side * roadWidth(depth) * 0.55;
+            const y = roadY(depth);
+            const postH = height * (0.003 + depth * 0.018);
+            ctx.strokeStyle = "#e1e7e4";
+            ctx.lineWidth = Math.max(0.7, width * (0.001 + depth * 0.001));
             ctx.beginPath();
-            ctx.moveTo(x, y - size * 1.5);
-            ctx.lineTo(x - size * 0.48, y - size * 0.22);
-            ctx.lineTo(x - size * 0.2, y - size * 0.32);
-            ctx.lineTo(x - size * 0.55, y + size * 0.08);
-            ctx.lineTo(x + size * 0.55, y + size * 0.08);
-            ctx.lineTo(x + size * 0.2, y - size * 0.32);
-            ctx.lineTo(x + size * 0.48, y - size * 0.22);
-            ctx.closePath();
-            const pine = ctx.createLinearGradient(x - size * 0.45, 0, x + size * 0.45, 0);
-            pine.addColorStop(0, "#183d36");
-            pine.addColorStop(0.55, i % 2 ? "#39744c" : "#4d8956");
-            pine.addColorStop(1, "#173d35");
-            ctx.fillStyle = pine;
-            ctx.fill();
-            ctx.fillStyle = "#785c43";
-            ctx.fillRect(x - size * 0.07, y, size * 0.14, size * 0.3);
-
-            const railX = center + side * (halfRoad + size * 0.2);
-            ctx.fillStyle = "#d9e0df";
-            ctx.fillRect(railX, y - size * 0.08, Math.max(1, size * 0.07), size * 0.47);
-            ctx.fillStyle = i % 2 ? "#d94343" : "#f2f1e8";
-            ctx.fillRect(railX - size * 0.2, y + size * 0.02, size * 0.44, size * 0.13);
-            ctx.fillStyle = "#34434d";
-            ctx.fillRect(railX - size * 0.2, y + size * 0.18, size * 0.44, size * 0.055);
+            ctx.moveTo(x, y);
+            ctx.lineTo(x, y - postH);
+            ctx.stroke();
           }
         }
       }
 
       function drawRoad() {
-        const horizon = height * 0.405;
         const points = [];
         for (let i = 0; i <= 70; i++) {
           const depth = i / 70;
-          const y = horizon + Math.pow(depth, 1.65) * (height - horizon);
+          const y = roadY(depth);
           const center = roadCenter(depth);
           const road = roadWidth(depth);
           points.push({ y, left: center - road * 0.5, right: center + road * 0.5, center, depth });
@@ -638,51 +714,39 @@
         for (const point of points) ctx.lineTo(point.left, point.y);
         for (let i = points.length - 1; i >= 0; i--) ctx.lineTo(points[i].right, points[i].y);
         ctx.closePath();
-        const asphalt = ctx.createLinearGradient(0, horizon, 0, height);
-        asphalt.addColorStop(0, "#565c62");
-        asphalt.addColorStop(0.65, "#323940");
-        asphalt.addColorStop(1, "#252b31");
+        const asphalt = ctx.createLinearGradient(0, height * 0.445, 0, height);
+        asphalt.addColorStop(0, "#5e6468");
+        asphalt.addColorStop(0.42, "#454a4e");
+        asphalt.addColorStop(1, "#25292d");
         ctx.fillStyle = asphalt;
         ctx.fill();
 
-        for (let i = 0; i < 54; i++) {
-          const phase = ((i * 0.618 + state.distance * 0.003) % 1 + 1) % 1;
-          const depth = 0.08 + phase * 0.9;
-          const y = horizon + Math.pow(depth, 1.65) * (height - horizon);
+        for (let i = 0; i < 92; i++) {
+          const phase = ((i * 0.618 + state.distance * 0.0015) % 1 + 1) % 1;
+          const depth = 0.035 + phase * 0.95;
+          const y = roadY(depth);
           const center = roadCenter(depth);
           const road = roadWidth(depth);
-          const laneOffset = Math.sin(i * 19.17) * 0.39;
-          const length = height * (0.004 + depth * 0.028);
-          ctx.strokeStyle = i % 3 === 0 ? "#d9e0e019" : "#10171b18";
-          ctx.lineWidth = 0.35 + depth * 1.1;
+          const laneOffset = Math.sin(i * 19.17) * 0.48;
+          const length = height * (0.008 + depth * 0.095);
+          ctx.strokeStyle = i % 4 === 0 ? `rgba(230,235,235,${0.04 + depth * 0.09})` : `rgba(14,18,20,${0.04 + depth * 0.09})`;
+          ctx.lineWidth = 0.4 + depth * 1.2;
           ctx.beginPath();
           ctx.moveTo(center + road * laneOffset, y);
-          ctx.lineTo(center + road * laneOffset + Math.sin(i * 3.1) * depth * 2, y + length);
+          ctx.lineTo(center + road * laneOffset + Math.sin(i * 3.1) * depth * 3, y + length);
           ctx.stroke();
         }
 
-        for (const mark of [-0.12, -0.075, 0.075, 0.12]) {
-          ctx.beginPath();
-          points.forEach((point, index) => {
-            const x = point.center + roadWidth(point.depth) * mark + Math.sin(point.depth * 8 + mark * 30) * point.depth * 2;
-            if (index === 0) ctx.moveTo(x, point.y);
-            else ctx.lineTo(x, point.y);
-          });
-          ctx.strokeStyle = "#131a2080";
-          ctx.lineWidth = Math.max(0.7, width * 0.003);
-          ctx.stroke();
-        }
-
-        for (let i = 2; i < points.length; i += 4) {
+        for (let i = 2; i < points.length; i += 3) {
           const a = points[i - 1];
           const b = points[i];
           const stripe = Math.floor(state.distance / 18 + i / 4) % 2 === 0;
-          ctx.fillStyle = stripe ? "#f5f2e9" : "#e94c4c";
+          ctx.fillStyle = stripe ? "#f6f1e8" : "#e44747";
           for (const side of [-1, 1]) {
-            const ax = a.center + side * roadWidth(a.depth) * 0.515;
-            const bx = b.center + side * roadWidth(b.depth) * 0.515;
-            const thicknessA = roadWidth(a.depth) * 0.035;
-            const thicknessB = roadWidth(b.depth) * 0.035;
+            const ax = a.center + side * roadWidth(a.depth) * 0.49;
+            const bx = b.center + side * roadWidth(b.depth) * 0.49;
+            const thicknessA = roadWidth(a.depth) * 0.018;
+            const thicknessB = roadWidth(b.depth) * 0.018;
             ctx.beginPath();
             ctx.moveTo(ax - thicknessA, a.y);
             ctx.lineTo(ax + thicknessA, a.y);
@@ -693,8 +757,8 @@
           }
         }
 
-        ctx.strokeStyle = "#ffffffa8";
-        ctx.lineWidth = Math.max(1.2, width * 0.007);
+        ctx.strokeStyle = "#f4f3e9";
+        ctx.lineWidth = Math.max(1.2, width * 0.008);
         for (const side of [-1, 1]) {
           ctx.beginPath();
           points.forEach((point, index) => {
@@ -705,25 +769,32 @@
           ctx.stroke();
         }
 
-        for (const marker of [-1 / 3, 1 / 3]) {
-          for (let i = 0; i < points.length - 3; i += 5) {
-            const a = points[i];
-            const b = points[i + 2];
-            ctx.strokeStyle = "#e7e8e4b0";
-            ctx.lineWidth = Math.max(1, roadWidth(a.depth) * 0.009);
-            ctx.beginPath();
-            ctx.moveTo(a.center + roadWidth(a.depth) * marker, a.y);
-            ctx.lineTo(b.center + roadWidth(b.depth) * marker, b.y);
-            ctx.stroke();
-          }
+        for (let i = 0; i < 14; i++) {
+          const phase = ((i / 14 + state.distance * 0.001) % 1 + 1) % 1;
+          const depth = 0.04 + phase * 0.9;
+          const y = roadY(depth);
+          const dashHeight = height * (0.006 + depth * 0.025);
+          const dashWidth = roadWidth(depth) * 0.035;
+          const x = roadCenter(depth);
+          ctx.fillStyle = "#46c979";
+          ctx.shadowColor = "#65f39980";
+          ctx.shadowBlur = depth * 8;
+          ctx.beginPath();
+          ctx.moveTo(x - dashWidth * 0.5, y);
+          ctx.lineTo(x + dashWidth * 0.5, y);
+          ctx.lineTo(x + dashWidth * 0.56, y + dashHeight);
+          ctx.lineTo(x - dashWidth * 0.56, y + dashHeight);
+          ctx.closePath();
+          ctx.fill();
         }
+        ctx.shadowBlur = 0;
 
         const startLine = (lapLength - state.distance % lapLength);
         if (startLine < 80) {
           const depth = Math.max(0.04, 1 - startLine / 80);
           const center = roadCenter(depth);
           const road = roadWidth(depth);
-          const y = horizon + Math.pow(depth, 1.65) * (height - horizon);
+          const y = roadY(depth);
           const tile = road / 14;
           for (let i = 0; i < 14; i++) {
             ctx.fillStyle = i % 2 ? "#f4f4eb" : "#202528";
@@ -735,106 +806,139 @@
       function drawSpeedLines() {
         if (state.speed < 220) return;
         const intensity = Math.min(1, (state.speed - 220) / 220);
-        const horizon = height * 0.405;
         ctx.save();
         ctx.lineCap = "round";
-        for (let i = 0; i < 22; i++) {
-          const phase = (i / 22 + state.distance * 0.006) % 1;
+        for (let i = 0; i < 36; i++) {
+          const phase = (i / 36 + state.distance * 0.006) % 1;
           const depth = 0.12 + phase * 0.82;
-          const y = horizon + Math.pow(depth, 1.65) * (height - horizon);
-          const edge = roadCenter(depth) + roadWidth(depth) * 0.59;
-          const length = height * (0.015 + (i * 29 % 43) / 1200) * (0.5 + intensity);
-          const alpha = (0.06 + intensity * 0.16) * (0.45 + depth * 0.55);
+          const y = roadY(depth);
+          const center = roadCenter(depth);
+          const road = roadWidth(depth);
+          const offset = Math.sin(i * 19.17) * 0.44;
+          const x = center + road * offset;
+          const length = height * (0.012 + (i * 29 % 43) / 1000) * (0.5 + intensity);
+          const alpha = (0.035 + intensity * 0.11) * (0.4 + depth * 0.6);
           ctx.strokeStyle = `rgba(255, 255, 255, ${alpha})`;
           ctx.lineWidth = 0.7 + depth * 1.2;
-          for (const side of [-1, 1]) {
-            ctx.beginPath();
-            ctx.moveTo(edge + side * 5, y);
-            ctx.lineTo(edge + side * (5 + length), y - 2 - depth * 4);
-            ctx.stroke();
-          }
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(x + Math.sin(i * 3.1) * depth * 3, y + length);
+          ctx.stroke();
         }
         ctx.restore();
       }
 
       function drawFormulaCar(x, y, carW, color, tilt = 0) {
-        const carH = carW * 1.55;
+        const carH = carW * 0.35;
         ctx.save();
         ctx.translate(x, y);
         ctx.rotate(tilt);
         ctx.shadowColor = "#0008";
-        ctx.shadowBlur = carW * 0.22;
+        ctx.shadowBlur = carW * 0.18;
         ctx.fillStyle = "#0007";
         ctx.beginPath();
-        ctx.ellipse(0, carH * 0.35, carW * 0.62, carH * 0.17, 0, 0, Math.PI * 2);
+        ctx.ellipse(0, carH * 0.39, carW * 0.62, carH * 0.22, 0, 0, Math.PI * 2);
         ctx.fill();
 
         for (const side of [-1, 1]) {
-          const tireX = side * carW * 0.36;
-          const tireGradient = ctx.createLinearGradient(tireX - carW * 0.11, 0, tireX + carW * 0.11, 0);
-          tireGradient.addColorStop(0, "#080b0f");
-          tireGradient.addColorStop(0.45, "#303941");
-          tireGradient.addColorStop(1, "#080b0f");
+          const tireX = side * carW * 0.37;
+          const tireGradient = ctx.createLinearGradient(tireX - carW * 0.14, 0, tireX + carW * 0.14, 0);
+          tireGradient.addColorStop(0, "#090d12");
+          tireGradient.addColorStop(0.5, "#303941");
+          tireGradient.addColorStop(1, "#05070a");
           ctx.fillStyle = tireGradient;
           ctx.beginPath();
-          ctx.roundRect(tireX - carW * 0.13, -carH * 0.12, carW * 0.25, carH * 0.39, carW * 0.08);
+          ctx.roundRect(tireX - carW * 0.14, -carH * 0.04, carW * 0.28, carH * 0.65, carW * 0.07);
           ctx.fill();
           ctx.fillStyle = "#aeb7bd";
-          ctx.fillRect(tireX - carW * 0.065, carH * 0.05, carW * 0.13, carH * 0.04);
+          ctx.fillRect(tireX - carW * 0.04, carH * 0.18, carW * 0.08, carH * 0.035);
         }
 
-        const body = ctx.createLinearGradient(-carW * 0.4, 0, carW * 0.4, 0);
-        body.addColorStop(0, "#202b38");
+        const body = ctx.createLinearGradient(-carW * 0.35, 0, carW * 0.35, 0);
+        body.addColorStop(0, "#1c2833");
         body.addColorStop(0.16, color);
-        body.addColorStop(0.5, "#ffffff");
+        body.addColorStop(0.48, "#f5f5ee");
         body.addColorStop(0.72, color);
-        body.addColorStop(1, "#17202a");
+        body.addColorStop(1, "#17212b");
         ctx.fillStyle = body;
         ctx.beginPath();
-        ctx.moveTo(-carW * 0.15, carH * 0.44);
-        ctx.quadraticCurveTo(-carW * 0.34, carH * 0.3, -carW * 0.28, -carH * 0.15);
-        ctx.lineTo(-carW * 0.2, -carH * 0.42);
-        ctx.quadraticCurveTo(0, -carH * 0.57, carW * 0.2, -carH * 0.42);
-        ctx.lineTo(carW * 0.28, -carH * 0.15);
-        ctx.quadraticCurveTo(carW * 0.34, carH * 0.3, carW * 0.15, carH * 0.44);
+        ctx.moveTo(-carW * 0.2, carH * 0.43);
+        ctx.lineTo(-carW * 0.29, carH * 0.08);
+        ctx.quadraticCurveTo(-carW * 0.21, -carH * 0.14, -carW * 0.13, -carH * 0.42);
+        ctx.quadraticCurveTo(0, -carH * 0.56, carW * 0.13, -carH * 0.42);
+        ctx.quadraticCurveTo(carW * 0.21, -carH * 0.14, carW * 0.29, carH * 0.08);
+        ctx.lineTo(carW * 0.2, carH * 0.43);
         ctx.closePath();
         ctx.fill();
 
         ctx.shadowBlur = 0;
-        ctx.fillStyle = "#171e27";
+        ctx.fillStyle = "#101820";
         ctx.beginPath();
-        ctx.roundRect(-carW * 0.42, carH * 0.28, carW * 0.84, carH * 0.11, carW * 0.04);
+        ctx.roundRect(-carW * 0.51, carH * 0.31, carW * 1.02, carH * 0.12, carW * 0.035);
         ctx.fill();
-        const wing = ctx.createLinearGradient(0, carH * 0.28, 0, carH * 0.4);
-        wing.addColorStop(0, "#f7f9fa");
-        wing.addColorStop(1, "#74818d");
+        const wing = ctx.createLinearGradient(0, carH * 0.29, 0, carH * 0.45);
+        wing.addColorStop(0, "#f5f7f6");
+        wing.addColorStop(0.45, color);
+        wing.addColorStop(1, "#18232e");
         ctx.fillStyle = wing;
         ctx.beginPath();
-        ctx.roundRect(-carW * 0.4, carH * 0.3, carW * 0.8, carH * 0.07, carW * 0.03);
+        ctx.moveTo(-carW * 0.48, carH * 0.29);
+        ctx.lineTo(carW * 0.48, carH * 0.29);
+        ctx.lineTo(carW * 0.44, carH * 0.43);
+        ctx.lineTo(-carW * 0.44, carH * 0.43);
+        ctx.closePath();
         ctx.fill();
-        ctx.fillStyle = "#1c2834";
+        ctx.fillStyle = "#121b22";
+        ctx.fillRect(-carW * 0.48, carH * 0.28, carW * 0.08, carH * 0.19);
+        ctx.fillRect(carW * 0.4, carH * 0.28, carW * 0.08, carH * 0.19);
+
+        const pod = ctx.createLinearGradient(0, 0, 0, carH * 0.4);
+        pod.addColorStop(0, "#ffffff");
+        pod.addColorStop(0.35, color);
+        pod.addColorStop(1, "#1b2630");
+        ctx.fillStyle = pod;
         ctx.beginPath();
-        ctx.ellipse(0, -carH * 0.14, carW * 0.18, carH * 0.16, 0, 0, Math.PI * 2);
+        ctx.moveTo(-carW * 0.22, carH * 0.26);
+        ctx.lineTo(-carW * 0.29, -carH * 0.1);
+        ctx.lineTo(-carW * 0.17, -carH * 0.2);
+        ctx.lineTo(-carW * 0.12, carH * 0.33);
+        ctx.closePath();
         ctx.fill();
-        ctx.fillStyle = "#85c7e9";
         ctx.beginPath();
-        ctx.ellipse(0, -carH * 0.16, carW * 0.11, carH * 0.1, 0, 0, Math.PI * 2);
+        ctx.moveTo(carW * 0.22, carH * 0.26);
+        ctx.lineTo(carW * 0.29, -carH * 0.1);
+        ctx.lineTo(carW * 0.17, -carH * 0.2);
+        ctx.lineTo(carW * 0.12, carH * 0.33);
+        ctx.closePath();
         ctx.fill();
-        ctx.fillStyle = "#f7f1cf";
+
+        ctx.fillStyle = "#171e27";
         ctx.beginPath();
-        ctx.ellipse(-carW * 0.22, carH * 0.2, carW * 0.035, carH * 0.025, 0, 0, Math.PI * 2);
-        ctx.ellipse(carW * 0.22, carH * 0.2, carW * 0.035, carH * 0.025, 0, 0, Math.PI * 2);
+        ctx.ellipse(0, -carH * 0.08, carW * 0.18, carH * 0.19, 0, Math.PI, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#efcc4d";
+        ctx.beginPath();
+        ctx.ellipse(0, -carH * 0.18, carW * 0.08, carH * 0.1, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#d8393d";
+        ctx.beginPath();
+        ctx.ellipse(-carW * 0.21, carH * 0.24, carW * 0.035, carH * 0.045, 0, 0, Math.PI * 2);
+        ctx.ellipse(carW * 0.21, carH * 0.24, carW * 0.035, carH * 0.045, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#b91822";
+        ctx.beginPath();
+        ctx.ellipse(0, carH * 0.12, carW * 0.035, carH * 0.055, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       }
 
       function getCarBounds(x, y, carW) {
-        const carH = carW * 1.55;
+        const carH = carW * 0.35;
         return {
           left: x - carW * 0.75,
           right: x + carW * 0.75,
-          top: y - carH * 0.58,
-          bottom: y + carH * 0.6,
+          top: y - carH * 0.62,
+          bottom: y + carH * 0.62,
         };
       }
 
@@ -843,37 +947,20 @@
       }
 
       function drawRivals() {
-        const colors = ["#ff634f", "#53c8ff", "#ffcf4a", "#b49aff"];
+        const colors = ["#7b52d0", "#34a9f3", "#f0c83b", "#d9e3ed"];
         const racers = [...state.rivals].sort((a, b) => Math.abs(a.distance - state.distance) - Math.abs(b.distance - state.distance));
-        const occupied = [];
-        for (const rival of racers) {
-          const remaining = state.mode === "countdown" ? rival.gridDistance : rival.distance - state.distance;
-          const distance = state.mode === "countdown" ? remaining : Math.abs(remaining);
-          const depth = 0.1 + (1 - Math.min(distance, 1400) / 1400) * 0.55;
-          const depths = [depth, depth - 0.08, depth + 0.08, depth - 0.16, depth + 0.16, depth - 0.24, depth + 0.24, depth - 0.32, depth + 0.32]
-            .filter(candidate => candidate >= 0.1 && candidate <= 0.68);
-          const lanes = [rival.lane, ...rivalLanes.filter(lane => lane !== rival.lane)];
-          let placement = null;
-          for (const lane of lanes) {
-            if (placement) break;
-            for (const candidateDepth of depths) {
-            const y = height * 0.43 + Math.pow(candidateDepth, 1.65) * (height * 0.57);
-            const carW = Math.max(4, Math.min(width * 0.16, 62) * (0.25 + candidateDepth * 0.75) * 0.68);
-              const x = roadCenter(candidateDepth) + lane * roadWidth(candidateDepth) * 0.55;
-              const box = getCarBounds(x, y, carW);
-              if (occupied.some(other => overlaps(box, other))) continue;
-              placement = { x, y, carW, box };
-              break;
-            }
-          }
-          if (!placement) {
-            const y = height * 0.43 + Math.pow(depth, 1.65) * (height * 0.57);
-            const carW = Math.max(4, Math.min(width * 0.16, 62) * (0.25 + depth * 0.75) * 0.68);
-            const x = roadCenter(depth) + rival.lane * roadWidth(depth) * 0.55;
-            placement = { x, y, carW, box: getCarBounds(x, y, carW) };
-          }
-          occupied.push(placement.box);
-          drawFormulaCar(placement.x, placement.y, placement.carW, colors[rival.color]);
+        const rowDepths = [0.42, 0.29, 0.18, 0.087, 0.04];
+        const rowWidths = [0.35, 0.22, 0.14, 0.075, 0.04];
+        const sizeCaps = [250, 160, 100, 60, 35];
+        for (let index = racers.length - 1; index >= 0; index--) {
+          const rival = racers[index];
+          const row = Math.floor(index / 2);
+          const depth = rowDepths[row] ?? rowDepths[rowDepths.length - 1];
+          const lane = index % 2 === 0 ? -0.42 : 0.42;
+          const y = roadY(depth);
+          const carW = Math.max(3, Math.min(width * rowWidths[row], sizeCaps[row]));
+          const x = roadCenter(depth) + lane * roadWidth(depth) * 1.02;
+          drawFormulaCar(x, y, carW, colors[rival.color]);
         }
       }
 
@@ -1014,9 +1101,8 @@
         ctx.clearRect(0, 0, width, height);
         drawBackground();
         drawTrackside();
-        drawSpeedLines();
         drawRoad();
-        drawCar();
+        drawSpeedLines();
         drawRivals();
         if (state.flash > 0) {
           ctx.fillStyle = `rgba(255, 70, 45, ${state.flash * 0.25})`;
@@ -1099,6 +1185,7 @@
 
       function startCountdown() {
         state.mode = "countdown";
+        game.classList.remove("racing");
         state.speed = 0;
         state.distance = 0;
         state.elapsed = 0;
@@ -1139,6 +1226,7 @@
         state.speed = 500;
         state.distance = 0;
         state.elapsed = 0;
+        game.classList.add("racing");
         countdownScreen.classList.add("hidden");
       }
 
