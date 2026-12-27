@@ -489,7 +489,9 @@
         const world = state.distance + depth * 940;
         const cameraWorld = state.distance + 0.92 * 940;
         const bend = trackCurve(world) - trackCurve(cameraWorld);
-        return width * 0.5 + bend * width * 0.48 - state.lane * roadWidth(depth) * 0.43;
+        const center = width * 0.5 + bend * width * 0.48 - state.lane * roadWidth(depth) * 0.43;
+        const offsetLimit = width * (0.32 - depth * 0.2);
+        return Math.max(width * 0.5 - offsetLimit, Math.min(width * 0.5 + offsetLimit, center));
       }
 
       function roadWidth(depth) {
@@ -581,20 +583,41 @@
       }
 
       function drawTrackside() {
-        for (let i = 0; i < 16; i++) {
-          const depth = ((i / 16 + state.distance * 0.0014) % 1) * 0.8 + 0.12;
+        const sceneryOffset = state.distance * 0.0011;
+        for (let i = 0; i < 17; i++) {
+          const depth = ((i / 17 + sceneryOffset) % 1) * 0.82 + 0.1;
           const y = height * 0.405 + Math.pow(depth, 1.65) * (height * 0.595);
           const center = roadCenter(depth);
           const halfRoad = roadWidth(depth) * 0.56;
-          const size = 2 + depth * 5;
+          const size = height * (0.012 + depth * 0.055);
           for (const side of [-1, 1]) {
-            const x = center + side * (halfRoad + size * 1.5);
-            ctx.fillStyle = "#e7ecec";
-            ctx.fillRect(x, y, Math.max(1, size * 0.12), size * 0.8);
-            ctx.fillStyle = i % 2 ? "#e95050" : "#f7f4ec";
-            ctx.fillRect(x - size * 0.1, y + size * 0.16, size * 0.42, size * 0.12);
-            ctx.fillStyle = "#293b48";
-            ctx.fillRect(x - size * 0.3, y - size * 0.25, size * 0.55, size * 0.08);
+            const x = center + side * (halfRoad + size * 0.74);
+            ctx.fillStyle = "#3e6449";
+            ctx.beginPath();
+            ctx.moveTo(x, y - size * 1.5);
+            ctx.lineTo(x - size * 0.48, y - size * 0.22);
+            ctx.lineTo(x - size * 0.2, y - size * 0.32);
+            ctx.lineTo(x - size * 0.55, y + size * 0.08);
+            ctx.lineTo(x + size * 0.55, y + size * 0.08);
+            ctx.lineTo(x + size * 0.2, y - size * 0.32);
+            ctx.lineTo(x + size * 0.48, y - size * 0.22);
+            ctx.closePath();
+            const pine = ctx.createLinearGradient(x - size * 0.45, 0, x + size * 0.45, 0);
+            pine.addColorStop(0, "#183d36");
+            pine.addColorStop(0.55, i % 2 ? "#39744c" : "#4d8956");
+            pine.addColorStop(1, "#173d35");
+            ctx.fillStyle = pine;
+            ctx.fill();
+            ctx.fillStyle = "#785c43";
+            ctx.fillRect(x - size * 0.07, y, size * 0.14, size * 0.3);
+
+            const railX = center + side * (halfRoad + size * 0.2);
+            ctx.fillStyle = "#d9e0df";
+            ctx.fillRect(railX, y - size * 0.08, Math.max(1, size * 0.07), size * 0.47);
+            ctx.fillStyle = i % 2 ? "#d94343" : "#f2f1e8";
+            ctx.fillRect(railX - size * 0.2, y + size * 0.02, size * 0.44, size * 0.13);
+            ctx.fillStyle = "#34434d";
+            ctx.fillRect(railX - size * 0.2, y + size * 0.18, size * 0.44, size * 0.055);
           }
         }
       }
@@ -621,6 +644,34 @@
         asphalt.addColorStop(1, "#252b31");
         ctx.fillStyle = asphalt;
         ctx.fill();
+
+        for (let i = 0; i < 54; i++) {
+          const phase = ((i * 0.618 + state.distance * 0.003) % 1 + 1) % 1;
+          const depth = 0.08 + phase * 0.9;
+          const y = horizon + Math.pow(depth, 1.65) * (height - horizon);
+          const center = roadCenter(depth);
+          const road = roadWidth(depth);
+          const laneOffset = Math.sin(i * 19.17) * 0.39;
+          const length = height * (0.004 + depth * 0.028);
+          ctx.strokeStyle = i % 3 === 0 ? "#d9e0e019" : "#10171b18";
+          ctx.lineWidth = 0.35 + depth * 1.1;
+          ctx.beginPath();
+          ctx.moveTo(center + road * laneOffset, y);
+          ctx.lineTo(center + road * laneOffset + Math.sin(i * 3.1) * depth * 2, y + length);
+          ctx.stroke();
+        }
+
+        for (const mark of [-0.12, -0.075, 0.075, 0.12]) {
+          ctx.beginPath();
+          points.forEach((point, index) => {
+            const x = point.center + roadWidth(point.depth) * mark + Math.sin(point.depth * 8 + mark * 30) * point.depth * 2;
+            if (index === 0) ctx.moveTo(x, point.y);
+            else ctx.lineTo(x, point.y);
+          });
+          ctx.strokeStyle = "#131a2080";
+          ctx.lineWidth = Math.max(0.7, width * 0.003);
+          ctx.stroke();
+        }
 
         for (let i = 2; i < points.length; i += 4) {
           const a = points[i - 1];
@@ -793,30 +844,30 @@
 
       function drawRivals() {
         const colors = ["#ff634f", "#53c8ff", "#ffcf4a", "#b49aff"];
-        const racers = [...state.rivals].sort((a, b) => b.distance - a.distance);
+        const racers = [...state.rivals].sort((a, b) => Math.abs(a.distance - state.distance) - Math.abs(b.distance - state.distance));
         const occupied = [];
         for (const rival of racers) {
           const remaining = state.mode === "countdown" ? rival.gridDistance : rival.distance - state.distance;
           const distance = state.mode === "countdown" ? remaining : Math.abs(remaining);
           const depth = 0.1 + (1 - Math.min(distance, 1400) / 1400) * 0.55;
-          const depths = [depth, depth - 0.08, depth + 0.08, depth - 0.16, depth + 0.16]
+          const depths = [depth, depth - 0.08, depth + 0.08, depth - 0.16, depth + 0.16, depth - 0.24, depth + 0.24, depth - 0.32, depth + 0.32]
             .filter(candidate => candidate >= 0.1 && candidate <= 0.68);
           const lanes = [rival.lane, ...rivalLanes.filter(lane => lane !== rival.lane)];
           let placement = null;
-          for (const candidateDepth of depths) {
-            const y = height * 0.43 + Math.pow(candidateDepth, 1.65) * (height * 0.57) - rival.gridRow * height * 0.035;
+          for (const lane of lanes) {
+            if (placement) break;
+            for (const candidateDepth of depths) {
+            const y = height * 0.43 + Math.pow(candidateDepth, 1.65) * (height * 0.57);
             const carW = Math.max(4, Math.min(width * 0.16, 62) * (0.25 + candidateDepth * 0.75) * 0.68);
-            for (const lane of lanes) {
               const x = roadCenter(candidateDepth) + lane * roadWidth(candidateDepth) * 0.55;
               const box = getCarBounds(x, y, carW);
               if (occupied.some(other => overlaps(box, other))) continue;
               placement = { x, y, carW, box };
               break;
             }
-            if (placement) break;
           }
           if (!placement) {
-            const y = height * 0.43 + Math.pow(depth, 1.65) * (height * 0.57) - rival.gridRow * height * 0.035;
+            const y = height * 0.43 + Math.pow(depth, 1.65) * (height * 0.57);
             const carW = Math.max(4, Math.min(width * 0.16, 62) * (0.25 + depth * 0.75) * 0.68);
             const x = roadCenter(depth) + rival.lane * roadWidth(depth) * 0.55;
             placement = { x, y, carW, box: getCarBounds(x, y, carW) };
@@ -1055,12 +1106,12 @@
         state.steering = 0;
         steerPad.querySelector(".knob").style.left = "50%";
         state.rivals = [];
-        const gridDistances = [650, 590, 530, 470, 410, 350, 290, 230, 170, 110];
+        const gridDistances = [850, 850, 680, 680, 510, 510, 340, 340, 170, 170];
         for (let i = 0; i < totalRacers - 1; i++) {
-          const laneIndex = i % rivalLanes.length;
-          const lane = rivalLanes[laneIndex];
+          const laneIndex = i % 2;
+          const lane = laneIndex === 0 ? -0.42 : 0.42;
           const startGap = gridDistances[i];
-          spawnRival(gridDistances[i], startGap, 540 + laneIndex * 10, i % 4, lane, Math.floor(i / rivalLanes.length));
+          spawnRival(gridDistances[i], startGap, 540 + laneIndex * 8, i % 4, lane);
         }
         state.passes = 0;
         state.position = totalRacers;
@@ -1091,13 +1142,12 @@
         countdownScreen.classList.add("hidden");
       }
 
-      function spawnRival(gridDistance, startGap, speed, color, lane, gridRow) {
+      function spawnRival(gridDistance, startGap, speed, color, lane) {
         state.rivals.push({
           distance: startGap,
           startGap,
           gridDistance,
           lane,
-          gridRow,
           speed,
           color,
           bumped: false,
